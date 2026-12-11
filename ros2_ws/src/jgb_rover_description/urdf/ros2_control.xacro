@@ -1,0 +1,94 @@
+<?xml version="1.0"?>
+<!-- ros2_control system for the two drive wheels. Velocity command, position + velocity state
+     (position = encoder count, velocity = derived). The hardware plugin is the only thing that
+     changes between simulation and the real robot. Uses properties of jgb_rover.urdf.xacro.
+     On the real robot the optional MPU6050 is on the same MCU board (ESP32), so it is a sensor of this system
+     too (read by imu_sensor_broadcaster -> /imu/data_raw); in simulation the IMU comes from Gazebo. -->
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <xacro:macro name="wheel_interfaces" params="joint">
+    <joint name="${joint}">
+      <command_interface name="velocity">
+        <param name="min">${-wheel_vel_limit}</param>
+        <param name="max">${wheel_vel_limit}</param>
+      </command_interface>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+    </joint>
+  </xacro:macro>
+
+  <ros2_control name="jgb_rover_system" type="system">
+    <hardware>
+      <xacro:if value="$(arg sim_gazebo)">
+        <plugin>gz_ros2_control/GazeboSimSystem</plugin>
+      </xacro:if>
+      <xacro:unless value="$(arg sim_gazebo)">
+        <!-- real robot: ESP32 DevKit board over USB-UART (jgb_rover_hardware, firmware/esp32; Teensy 4.1 also works) -->
+        <xacro:property name="real" value="${xacro.load_yaml(pkg + '/config/real_hardware.yaml')}"/>
+        <xacro:property name="port_arg" value="$(arg serial_port)"/>
+        <plugin>$(arg hardware_plugin)</plugin>
+        <param name="serial_port">${real.mcu.serial_port if port_arg == '' else port_arg}</param>
+        <param name="fallback_serial_port">${real.mcu.fallback_serial_port}</param>
+        <param name="baud_rate">${real.mcu.baud_rate}</param>
+        <param name="telemetry_timeout_s">${real.mcu.telemetry_timeout_s}</param>
+        <param name="handshake_timeout_s">${real.mcu.handshake_timeout_s}</param>
+        <param name="cmd_timeout_ms">${real.mcu.cmd_timeout_ms}</param>
+        <param name="counts_per_rev">${spec.encoders.counts_per_output_rev_x4}</param>
+        <xacro:property name="wc" value="${real.wheel_controller}"/>
+        <param name="kp">${wc.kp}</param>
+        <param name="ki">${wc.ki}</param>
+        <param name="kff">${wc.kff}</param>
+        <param name="deadband_duty">${wc.deadband_duty}</param>
+        <param name="max_duty">${wc.max_duty}</param>
+        <param name="vel_window">${wc.vel_window}</param>
+        <xacro:property name="w" value="${real.wiring}"/>
+        <param name="invert_left_motor">${w.invert_left_motor}</param>
+        <param name="invert_right_motor">${w.invert_right_motor}</param>
+        <param name="invert_left_encoder">${w.invert_left_encoder}</param>
+        <param name="invert_right_encoder">${w.invert_right_encoder}</param>
+        <param name="idle_brake">${w.idle_brake}</param>
+      </xacro:unless>
+    </hardware>
+    <xacro:wheel_interfaces joint="left_wheel_joint"/>
+    <xacro:wheel_interfaces joint="right_wheel_joint"/>
+    <xacro:unless value="$(arg sim_gazebo)">
+      <sensor name="imu_sensor">
+        <state_interface name="orientation.x"/>
+        <state_interface name="orientation.y"/>
+        <state_interface name="orientation.z"/>
+        <state_interface name="orientation.w"/>
+        <state_interface name="angular_velocity.x"/>
+        <state_interface name="angular_velocity.y"/>
+        <state_interface name="angular_velocity.z"/>
+        <state_interface name="linear_acceleration.x"/>
+        <state_interface name="linear_acceleration.y"/>
+        <state_interface name="linear_acceleration.z"/>
+        <param name="frame_id">${spec.imu.frame}</param>
+      </sensor>
+    </xacro:unless>
+  </ros2_control>
+
+  <!-- SO-101 arm, simulation only (no real arm hardware interface yet: see docs/arm_real_options.md).
+       Position command, position + velocity state; starts in robot_spec arm_so101.poses.stowed. -->
+  <xacro:if value="${arm_on and '$(arg sim_gazebo)'.lower() in ('true', '1')}">
+    <ros2_control name="so101_arm" type="system">
+      <hardware>
+        <plugin>gz_ros2_control/GazeboSimSystem</plugin>
+      </hardware>
+      <xacro:macro name="arm_joint_interfaces" params="joints">
+        <xacro:if value="${len(joints) > 0}">
+          <joint name="${arm_prefix}${joints[0]}">
+            <command_interface name="position"/>
+            <state_interface name="position">
+              <param name="initial_value">${arm_spec.poses['stowed'][joints[0]]}</param>
+            </state_interface>
+            <state_interface name="velocity"/>
+          </joint>
+          <xacro:arm_joint_interfaces joints="${joints[1:]}"/>
+        </xacro:if>
+      </xacro:macro>
+      <xacro:arm_joint_interfaces joints="${arm_spec.joints}"/>
+    </ros2_control>
+  </xacro:if>
+
+</robot>

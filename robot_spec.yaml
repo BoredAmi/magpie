@@ -1,0 +1,218 @@
+# Robot spec v2 - generated from the final CAD (Dec 2026). SI units: m, kg, rad, s.
+# Frames follow REP-103/105: x forward, y left, z up.
+# base_footprint = ground point under the centre of the drive axle.
+# All meshes in meshes/ are in METRES and expressed in base_footprint unless noted.
+# Replaces the repo's robot_spec.yaml geometry (that one is the pre-Oct-4 build: body 7.5 mm lower,
+# motors upside down, webcam + breadboard + D435 on top of the deck, no arm). See CHANGES.md.
+
+robot_name: arm_rover            # working name (ROS packages keep the jgb_rover_ prefix)
+
+base_link:
+  origin_in_base_footprint: [0.0, 0.0, 0.0435]   # on the drive-wheel axis, centred between wheels
+
+footprint:                       # top view, for Nav2 / costmaps
+  body_length_x: 0.240           # x -0.120 .. +0.120 (D435 front face flush with x = +0.120)
+  body_width_y: 0.210            # y -0.105 .. +0.105
+  overall_width_incl_wheels: 0.310
+  caster_swing_beyond_body: 0.013   # a caster wheel can swing to |x| = 0.133
+  height_deck_top: 0.2035
+  height_arm_adapter_top: 0.2135
+  height_arm_stowed_top: 0.412
+  min_ground_clearance: 0.0305   # bottom of the steel motor brackets' round ends
+
+body:                            # printed PETG parts (heights = world z in base_footprint)
+  base_underside_z: 0.0775
+  floor_top_z: 0.0835
+  base_wall_top_z: 0.1085        # 3 mm wall, 25 mm high
+  battery_cradle_top_z: 0.1235   # cradle inside 0.154 x 0.101, walls 4 mm
+  deck_underside_z: 0.1975
+  deck_top_z: 0.2035             # deck 0.220 x 0.140 x 0.006, corner radius 0.012
+  legs: {xy: [[0.100, 0.058], [0.100, -0.058], [-0.100, 0.058], [-0.100, -0.058]], diameter: 0.016, z: [0.0835, 0.1975]}
+  old_breadboard_pocket: {centre_xy: [0.0, 0.030], size: [0.1666, 0.056], depth: 0.003}   # now holds the arm adapter's plug
+  deck_wire_slot: {centre_xy: [0.0, -0.005], length_x: 0.070, width: 0.010}   # open from x = 0.014 to 0.035, the rest is under the adapter
+  base_cable_slots_xy: [[0.032, 0.078], [-0.032, -0.078]]   # 30 x 9 mm, beside each motor bracket
+  rear_wall: {rocker_switch_y: -0.030, charge_lead_notch_y: 0.030}
+
+drive:
+  type: differential
+  wheel_radius: 0.0435           # nominal incl. studs; effective rolling radius is probably ~0.042, calibrate
+  wheel_width: 0.040
+  wheel_separation: 0.270        # wheel centre to wheel centre
+  left_wheel_centre:  [0.0,  0.135, 0.0435]
+  right_wheel_centre: [0.0, -0.135, 0.0435]
+  wheel_mass_estimate: 0.08      # each, estimate - weigh the real one
+  wheel_joint_axis: [0, 1, 0]    # drive_wheel.stl is centred on the wheel, spin axis = Y
+  motor: JGB37-520, 12 V, 1:90 gearbox, AB Hall encoder
+  motor_mounting: stock steel L-bracket bolted straight to the base underside (no spacer);
+                  output shaft in the LOWER part of the bracket, 7 mm below the motor axis
+  motor_axis_z: 0.0505           # wheel axis 0.0435 + 0.007
+  gearbox_face_y: 0.100          # |y| of each gearbox face; motor body extends inward to |y| = 0.045
+  no_load_speed: 11.52           # rad/s (110 rpm)
+  rated_speed: 8.90              # rad/s (85 rpm) at rated torque
+  rated_torque: 0.294            # N m (3.0 kg cm)
+  stall_torque: 1.18             # N m (12 kg cm), use as joint effort limit
+  max_linear_speed_no_load: 0.50 # m/s
+  suggested_limits: {linear: 0.40, angular: 2.0, linear_accel: 1.0, angular_accel: 4.0}
+  slow_limits: {linear: 0.15, angular: 0.5, linear_accel: 0.3, angular_accel: 1.0}
+
+encoders:                        # unchanged
+  ppr_motor_shaft: 11
+  gear_ratio: 90
+  pulses_per_output_rev_one_channel: 990
+  counts_per_output_rev_x4: 3960
+  resolution_rad_x4: 0.001587
+  wheel_travel_per_count_x4_m: 0.0000690
+
+casters:                         # 2" swivel casters, Ø50 x 22 wheel, swivel lead ~22 mm (estimated)
+  front_swivel_axis_xy: [ 0.085, 0.0]
+  rear_swivel_axis_xy:  [-0.085, 0.0]
+  mounting_height: 0.065         # caster plate top above the floor
+  spacer: 0.0125                 # printed spacer between caster plate and base (base underside 0.0775)
+  wheel_radius: 0.025
+  sim_model: frictionless sphere r=0.025 centred at (x, 0, 0.025)
+  mass_each_incl_spacer: 0.090
+
+imu:                             # D435i built-in IMU (Bosch BMI055), 6-axis, NO magnetometer. CHANGED from the kit
+  # spec (Dec 2026): the camera is a D435i, so its IMU is used and the GY-521 (MPU6050) is not fitted.
+  # On the robot realsense2_camera publishes the IMU in its own frame (camera_imu_optical_frame, factory
+  # extrinsics below camera_link); the EKF uses TF, so only the rotation matters. In the simulation
+  # imu_link sits at camera_link. The MPU6050 path (bringup_real imu_source:=mpu6050) still works.
+  frame: imu_link
+  origin_in_base_footprint: [0.116, 0.0, 0.1775]   # = camera_d435.origin_in_base_footprint (D435i IMU inside the camera)
+  rpy: [0, 0, 0]
+  rate_hz: 200                   # D435i gyro rate (realsense2_camera gyro_fps); /camera/imu comes at this rate
+  accel_rate_hz: 250             # D435i accel rate (accel_fps), interpolated onto the gyro samples
+  gyro_range_dps: 250
+  accel_range_g: 2
+  sim_noise: {gyro_stddev: 0.0009, gyro_bias_mean: 0.003, gyro_bias_stddev: 0.002, accel_stddev: 0.03, accel_bias_stddev: 0.05}
+
+camera_d435:                     # Intel RealSense D435 (or D435i, same housing), HANGING UNDER THE DECK FRONT
+  frame: camera_link             # realsense2_camera convention: camera_link at the depth imager origin
+  # Camera body 0.090 x 0.025 x 0.025 occupies x 0.095..0.120, y -0.045..0.045, z 0.165..0.190 (level).
+  # camera_link ~4 mm behind the front glass. The depth imager sits 17.5 mm off the body centre in y
+  # (ignored here; realsense2_camera publishes the exact optical frames below camera_link).
+  origin_in_base_footprint: [0.116, 0.0, 0.1775]
+  pitch_down_default: 0.0        # level; a 10-35 deg wedge is a possible later change
+  body: {size: [0.025, 0.090, 0.025], centre_in_camera_link: [-0.0085, 0.0, 0.0], mass: 0.072}
+  bracket: {mesh: d435_bracket.stl, fixing: "2x M3 from the deck top at (0.101, +/-0.012)"}
+  real_spec: {depth_resolution: 640x480, fps: 15, depth_hfov_deg: 87, depth_vfov_deg: 58, depth_min_m: 0.2,
+              color_resolution: 640x480, color_hfov_deg: 69, color_vfov_deg: 42, usb: "3.0 (blue port)"}
+  sim: {type: rgbd_camera, width: 640, height: 480, fps: 15, horizontal_fov: 1.518, clip: [0.2, 10.0],
+        depth_noise_stddev: 0.005}
+  visible_floor_from_lens_m: 0.32   # level camera, 0.1775 high, 29 deg half vertical FOV
+
+arm_so101:                       # SO-101 follower (TheRobotStudio / LeRobot), 6x Feetech ST-3215-C018 (12 V)
+  urdf_source: https://github.com/TheRobotStudio/SO-ARM100   # Simulation/SO101/so101_new_calib.urdf + assets/
+  urdf_commit: 141aea7bcac2744d92998e30268c413202a56f96     # pin this
+  mount_link: base_link of the SO-101 URDF
+  base_link_in_base_footprint: {xyz: [-0.048835, 0.0, 0.2159], rpy: [0.0, 0.0, 0.0]}   # arm faces +x
+  shoulder_pan_axis_xy: [-0.010, 0.0]
+  # how that pose is built: pan axis at x = -0.010; shoulder_pan origin is (0.0388353, 0, 0.0624) in the
+  # SO-101 base_link; the base stands on its 2.4 mm ribs (base_link z = -0.0024) on the adapter top (0.2135).
+  adapter: {mesh: arm_adapter.stl, top_z: 0.2135, footprint_x: [-0.074, 0.014], footprint_y: [-0.068, 0.068],
+            plug_into_old_breadboard_pocket: true,
+            deck_inserts_xy: [[-0.064, 0.0635], [-0.064, -0.0635], [-0.029, 0.0635], [-0.029, -0.0635], [0.006, 0.0635], [0.006, -0.0635]],
+            arm_base_holes_xy: [[-0.0625, 0.03175], [-0.0625, -0.03175], [0.00726, 0.02778], [0.00726, -0.02778]]}
+  mass_total_urdf: 0.632
+  joints: [shoulder_pan, shoulder_lift, elbow_flex, wrist_flex, wrist_roll, gripper]   # names as in the URDF; limits from the URDF
+  poses:                         # joint angles in the so101_new_calib URDF convention
+    stowed:     {shoulder_pan: 0.0, shoulder_lift: -1.272, elbow_flex: 1.295, wrist_flex: 1.65, wrist_roll: 0.0, gripper: 0.0}
+    front_pick: {shoulder_pan: 0.0, shoulder_lift: 1.706, elbow_flex: -0.635, wrist_flex: 0.684, wrist_roll: 0.0, gripper: 0.0}
+  checked_in_cad:                # official URDF meshes vs the whole rover, collision-checked
+    stowed: "robot 0.412 m tall, 19 mm clear of the rover, arm out of the D435 view"
+    front_pick: "fingertips at the floor ~4 cm in front of the body, 41 mm clear of the D435 + bracket"
+    floor_reach: "straight ahead: 3-12 cm in front of the body; sides: to ~0.27 m from the robot centre; behind: none (pan +/-110 deg)"
+    warning: "some collision-free paths pass within 1 mm of the D435 bracket: add it to the planning scene"
+  power: 12 V from the robot battery through its own 5 A fuse
+  planning:                      # repo-only: read by jgb_rover_moveit_config (MoveIt model only, Gazebo keeps the plain box)
+    camera_box_padding: 0.015    # m added on every side of the d435_and_bracket collision box (PROMPT phase 4)
+    max_velocity: 4.7            # rad/s per arm joint: ST-3215 at 12 V ~0.222 s / 60 deg no-load (URDF says 10, too high)
+    max_velocity_scaling: 0.5
+    max_acceleration: 2.0        # rad/s^2 per arm joint, for time parameterisation (URDF has no acceleration limits)
+  wrist_camera: not fitted yet (official SO-ARM101 hex-nut mount for a 32x32 UVC module, later)
+
+lidar:                           # NOT FITTED YET - seat designed, model not chosen
+  fitted: false
+  seat: {mesh: lidar_seat_rear.stl, top_z: 0.120, lidar_centre_xy: [-0.130, 0.0],
+         adapter_inserts_xy: [[-0.100, 0.030], [-0.100, -0.030], [-0.160, 0.030], [-0.160, -0.030]],
+         fixing: "rear caster's two outer bolts (x -0.108, y +/-0.0175), M3x30"}
+  reserved_envelope: {diameter: 0.096, height: 0.060}   # above the seat: RPLIDAR A1 / C1, LD19 / LD06 fit
+  candidates_scan_plane_above_seat: {ld19: ~0.020, rplidar_c1: ~0.030, rplidar_a1: ~0.045}   # approximate, check the datasheet
+  # repo-only: per-model values for the URDF / Gazebo option (xacro lidar:=ld19|rplidar_c1|rplidar_a1).
+  # Datasheets: LD19 V2.5 (LDROBOT), RPLIDAR C1 v1.1 and A1M8 (Slamtec). scan_plane_above_seat is the
+  # approximate value above (none of the datasheets gives it directly): TO MEASURE when one is fitted.
+  # samples = ranging rate / scan rate (one revolution).
+  models:
+    ld19:       {mass: 0.047, height: 0.0335, size_xy: 0.0386, scan_plane_above_seat: 0.020, range: [0.02, 12.0], scan_hz: 10, samples: 450}    # 4500 Hz ranging
+    rplidar_c1: {mass: 0.110, height: 0.0413, size_xy: 0.0556, scan_plane_above_seat: 0.030, range: [0.05, 12.0], scan_hz: 10, samples: 500}    # 5 kHz
+    rplidar_a1: {mass: 0.170, height: 0.0550, size_xy: 0.0703, scan_plane_above_seat: 0.045, range: [0.15, 12.0], scan_hz: 5.5, samples: 1450} # 8 kHz; body 96.8 x 70.3 (round head ~70)
+  frame: laser_link
+  topic: /scan
+  sim_range_noise_stddev: 0.01   # m, estimate
+  view: "about 246 deg clear, centred on the BACK; front covered by the D435"
+
+temperature_sensor:              # Adafruit 1782 (MCP9808), unchanged except height
+  fitted: false                  # repo-only: NOT fitted for now (owner decision). Sim keeps it behind temperature:=true; real bringup has no driver
+  frame: temp_sensor_link
+  i2c_bus: 1                     # repo-only (not in the kit spec): read by jgb_rover_temperature/config/mcp9808_driver.yaml. Pi I2C1: SDA GPIO2 pin 3, SCL GPIO3 pin 5
+  origin_in_base_footprint: [-0.100, 0.060, 0.2185]   # PLACEHOLDER: deck rear, +Y, 15 mm standoff (deck top is 0.2035 now)
+  i2c_address: 0x18
+  resolution_c: 0.0625
+  accuracy_c: 0.25
+  conversion_time_s: 0.25
+  rate_hz: 2.0
+  time_constant_s: 6.0           # estimate
+
+mass_properties:                 # rover WITHOUT the two drive wheels and WITHOUT the arm (arm: its own URDF links)
+  total_mass: 4.846
+  com_in_base_footprint: [0.0078, -0.0001, 0.1202]
+  inertia_about_com: {ixx: 0.01617, iyy: 0.02283, izz: 0.02233, ixy: 0.00002, ixz: 0.00049, iyz: 0.00002}
+  breakdown_kg:
+    printed_parts: 0.654          # base 0.342, deck 0.115, legs 0.069, arm adapter 0.112, D435 bracket 0.016 (PETG, ~60-70 % effective fill)
+    battery_12V_12Ah: 3.240       # 152 x 99 x 94 (100 with terminals), centred at (0, 0, 0.1305)
+    drive_units_each: 0.200       # motor 158 g + steel bracket + coupler, centre (0, +/-0.085, 0.0505)
+    casters_each_incl_spacer: 0.090
+    d435: 0.072
+    electronics_ESTIMATE: 0.300   # Pi 4, ESP32, 2x BTS7960, wiring - placed at (0.100, 0, 0.100); set to where they really are
+  with_arm_total: 5.478
+
+collision_suggestion:            # simple primitives in base_footprint
+  - {name: lower_body, box: [0.240, 0.210, 0.106], centre: [0.0, 0.0, 0.1305]}    # tray, battery, legs, z 0.0775-0.1835
+  - {name: deck_layer, box: [0.220, 0.140, 0.020], centre: [0.0, 0.0, 0.1935]}    # legs + deck, z 0.1835-0.2035
+  - {name: arm_adapter, box: [0.088, 0.136, 0.010], centre: [-0.030, 0.0, 0.2085]}
+  - {name: d435_and_bracket, box: [0.031, 0.090, 0.0355], centre: [0.1045, 0.0, 0.17975]}   # x 0.089-0.120, z 0.162-0.1975
+  - {name: drive_unit_left,  box: [0.040, 0.087, 0.047], centre: [0.0,  0.0885, 0.054]}
+  - {name: drive_unit_right, box: [0.040, 0.087, 0.047], centre: [0.0, -0.0885, 0.054]}
+  - {name: wheels, cylinder: {radius: 0.0435, length: 0.040}}
+  - {name: arm, from: SO-101 URDF collision meshes}
+
+meshes:                          # visual, metres, base_footprint unless noted
+  body_base.stl: base_footprint
+  deck.stl: base_footprint                 # with the 6 adapter insert holes
+  deck_legs.stl: base_footprint
+  arm_adapter.stl: base_footprint
+  d435_bracket.stl: base_footprint
+  d435_body.stl: base_footprint            # plain box with rounded edges, visual only
+  battery.stl: base_footprint
+  drive_unit_left.stl: base_footprint      # motor + steel bracket + coupler, static
+  drive_unit_right.stl: base_footprint
+  caster_front.stl: base_footprint         # caster + 12.5 mm spacer, static (swivel not modelled)
+  caster_rear.stl: base_footprint
+  drive_wheel.stl: wheel frame (origin at wheel centre, spin axis Y)
+  lidar_seat_rear.stl: base_footprint      # only when lidar is fitted
+  removed_from_repo: [chassis_printed.stl, breadboard.stl, webcam.stl, 9b_realsense_d435_mount.stl]
+
+real_hardware:                   # context; keep the repo's real_hardware.yaml values for the MCU, pins, driver
+  computer: Raspberry Pi 4B 8GB
+  microcontroller_used: ESP32-WROOM-32 DevKit (ESP32-D) over USB-UART, 921600 baud (firmware/esp32)  # repo change: was Teensy 4.1
+  motor_driver: 2 x BTS7960 (IBT-2)
+  camera: D435i on a blue USB 3 port of the Pi (laptop USB 3 for now)
+  arm_bus: SO-101 Feetech bus adapter on USB to the Pi
+  battery: 12 V 12 Ah AGM
+
+# repo-only: values still to be measured on the real robot. The bringup launch files print one WARN line
+# per entry (dotted keys into this file), so nobody forgets them. Remove an entry once it is measured.
+to_measure:
+  - mass_properties.breakdown_kg.electronics_ESTIMATE  # weigh + locate Pi, ESP32, drivers, wiring
+  - drive.wheel_mass_estimate                          # weigh one wheel
+  - drive.wheel_radius                                 # effective rolling radius (out_and_back.py --straight-only)

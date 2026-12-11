@@ -1,0 +1,2 @@
+# Placeholder: move_group.launch.py replaces these with robot_spec.yaml arm_so101.planning values.
+joint_limits: {}

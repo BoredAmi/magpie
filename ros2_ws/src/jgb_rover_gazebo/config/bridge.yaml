@@ -1,0 +1,59 @@
+# ros_gz_bridge topics. Names on the ROS side are the ones the real drivers will use.
+- ros_topic_name: /clock
+  gz_topic_name: /clock
+  ros_type_name: rosgraph_msgs/msg/Clock
+  gz_type_name: ignition.msgs.Clock
+  direction: GZ_TO_ROS
+
+# Ground truth (simulation only), see urdf/gazebo.xacro OdometryPublisher
+- ros_topic_name: /ground_truth/odom
+  gz_topic_name: /ground_truth/odom
+  ros_type_name: nav_msgs/msg/Odometry
+  gz_type_name: ignition.msgs.Odometry
+  direction: GZ_TO_ROS
+
+# MPU6050 (real robot: microcontroller driver publishes the same topic)
+- ros_topic_name: /imu/data_raw
+  gz_topic_name: /imu/data_raw
+  ros_type_name: sensor_msgs/msg/Imu
+  gz_type_name: ignition.msgs.IMU
+  direction: GZ_TO_ROS
+
+# RealSense D435 (real robot: realsense2_camera with camera_name:=camera, camera_namespace:='' publishes
+# the same topics). Gazebo topics are set in urdf/gazebo.xacro; camera_info sits next to each image.
+- ros_topic_name: /camera/color/image_raw
+  gz_topic_name: /camera/color/image_raw
+  ros_type_name: sensor_msgs/msg/Image
+  gz_type_name: ignition.msgs.Image
+  direction: GZ_TO_ROS
+
+- ros_topic_name: /camera/color/camera_info
+  gz_topic_name: /camera/color/camera_info
+  ros_type_name: sensor_msgs/msg/CameraInfo
+  gz_type_name: ignition.msgs.CameraInfo
+  direction: GZ_TO_ROS
+
+- ros_topic_name: /camera/depth/image_rect_raw
+  gz_topic_name: /camera/depth/image_rect_raw
+  ros_type_name: sensor_msgs/msg/Image
+  gz_type_name: ignition.msgs.Image
+  direction: GZ_TO_ROS
+
+- ros_topic_name: /camera/depth/camera_info
+  gz_topic_name: /camera/depth/camera_info
+  ros_type_name: sensor_msgs/msg/CameraInfo
+  gz_type_name: ignition.msgs.CameraInfo
+  direction: GZ_TO_ROS
+
+- ros_topic_name: /camera/depth/color/points
+  gz_topic_name: /camera/depth/image_rect_raw/points
+  ros_type_name: sensor_msgs/msg/PointCloud2
+  gz_type_name: ignition.msgs.PointCloudPacked
+  direction: GZ_TO_ROS
+
+# only published with lidar:=ld19|rplidar_c1|rplidar_a1
+- ros_topic_name: /scan
+  gz_topic_name: /scan
+  ros_type_name: sensor_msgs/msg/LaserScan
+  gz_type_name: ignition.msgs.LaserScan
+  direction: GZ_TO_ROS

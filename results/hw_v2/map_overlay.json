@@ -1,0 +1,12 @@
+{
+  "occupied_cells": 1620,
+  "alignment_dx_m": -0.024000000000000007,
+  "alignment_dy_m": -0.01200000000000001,
+  "alignment_dyaw_deg": -0.10000000000000084,
+  "wall_error_rms_m": 0.01901613548398018,
+  "wall_error_median_m": 0.009999999776482582,
+  "wall_error_p90_m": 0.029999999329447746,
+  "wall_error_rms_unaligned_m": 0.02623041905462742,
+  "false_wall_fraction": 0.0,
+  "coverage_of_explored_surfaces": 0.8596851471594799
+}

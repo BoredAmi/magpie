@@ -1,0 +1,183 @@
+"""Bringup for the REAL arm_rover: ESP32 DevKit board (wheels, optional MPU6050) over USB-UART at 921600 baud through ros2_control,
+IMU bias calibration, EKF, and optionally the RealSense D435 (under the deck front), the depth floor
+scan and slam_toolbox. The SO-101 has no ROS driver yet: its joints are published at the stowed pose.
+The same nodes and topics as bringup_sim.launch.py, with wall-clock time. No temperature sensor (not fitted for now).
+
+  ros2 launch jgb_rover_bringup bringup_real.launch.py                      # everything
+  ros2 launch jgb_rover_bringup bringup_real.launch.py camera:=false        # drive + odometry only
+  ros2 launch jgb_rover_bringup bringup_real.launch.py serial_port:=/dev/ttyUSB0
+  ros2 launch jgb_rover_bringup bringup_real.launch.py slow:=true             # walking pace
+
+Keep the robot still for the first 3 s (gyro bias calibration).
+"""
+import os
+
+from ament_index_python.packages import get_package_share_directory
+import yaml
+from jgb_rover_control.spec_params import load_spec, render, to_measure_warnings, wall_clock
+from launch import LaunchDescription
+from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription, LogInfo, OpaqueFunction, SetEnvironmentVariable
+from launch.launch_description_sources import PythonLaunchDescriptionSource
+from launch.substitutions import Command, LaunchConfiguration
+from launch_ros.actions import Node
+from launch_ros.parameter_descriptions import ParameterValue
+
+
+def as_bool(context, name) -> bool:
+    return LaunchConfiguration(name).perform(context).lower() in ('true', '1', 'yes')
+
+
+def with_slow_limits(param_path: str) -> str:
+    """diff_drive_controller velocity / acceleration limits from robot_spec.yaml drive.slow_limits."""
+    lim = load_spec()['drive']['slow_limits']
+    with open(param_path) as f:
+        data = yaml.safe_load(f)
+    p = data['diff_drive_controller']['ros__parameters']
+    for axis, vel, acc in (('linear.x', 'linear', 'linear_accel'), ('angular.z', 'angular', 'angular_accel')):
+        p[f'{axis}.max_velocity'], p[f'{axis}.min_velocity'] = lim[vel], -lim[vel]
+        p[f'{axis}.max_acceleration'], p[f'{axis}.min_acceleration'] = lim[acc], -lim[acc]
+    out = os.path.join(os.path.dirname(param_path), 'slow_' + os.path.basename(param_path))
+    with open(out, 'w') as f:
+        yaml.safe_dump(data, f, default_flow_style=False, sort_keys=False)
+    return out
+
+
+def launch_setup(context):
+    desc_share = get_package_share_directory('jgb_rover_description')
+    ctrl_share = get_package_share_directory('jgb_rover_control')
+    loc_share = get_package_share_directory('jgb_rover_localization')
+    wall = {'use_sim_time': False}
+    # IMU: the D435i's own IMU (default) or the MPU6050 on the Teensy board (imu_source:=mpu6050)
+    d435i_imu = LaunchConfiguration('imu_source').perform(context) == 'd435i'
+    imu_spec = load_spec()['imu']
+
+    robot_description = ParameterValue(Command(
+        ['xacro ', os.path.join(desc_share, 'urdf', 'jgb_rover.urdf.xacro'),
+         ' sim_gazebo:=false',
+         ' arm:=', LaunchConfiguration('arm'),
+         ' camera_pitch:=', LaunchConfiguration('camera_pitch'),
+         ' serial_port:=', LaunchConfiguration('serial_port')]),
+        value_type=str)
+
+    rsp = Node(
+        package='robot_state_publisher', executable='robot_state_publisher', output='screen',
+        parameters=[{'robot_description': robot_description}, wall])
+
+    # The parameter files are shared with the simulation and set use_sim_time: true per node, which
+    # beats a {'use_sim_time': False} dict (that one is a '/**' wildcard): wall_clock() rewrites them.
+    # controllers_real.yaml adds the IMU broadcaster (later files override earlier ones).
+    controllers = wall_clock(render(os.path.join(ctrl_share, 'config', 'controllers.yaml')))
+    if as_bool(context, 'slow'):
+        controllers = with_slow_limits(controllers)
+    control_node = Node(
+        package='controller_manager', executable='ros2_control_node', output='screen',
+        parameters=[{'robot_description': robot_description}, controllers,
+                    os.path.join(ctrl_share, 'config', 'controllers_real.yaml')],
+        remappings=[('/diff_drive_controller/cmd_vel', '/cmd_vel'),
+                    ('/diff_drive_controller/odom', '/wheel/odom'),
+                    ('/imu_sensor_broadcaster/imu', '/imu/data_raw')])
+
+    spawners = [
+        Node(package='controller_manager', executable='spawner', output='screen',
+             arguments=[name, '--controller-manager', '/controller_manager',
+                        '--controller-manager-timeout', '30'])
+        for name in ('joint_state_broadcaster', 'diff_drive_controller')
+        + (('imu_sensor_broadcaster',) if not d435i_imu else ())]
+
+    imu_bias = Node(
+        package='jgb_rover_localization', executable='imu_bias_calibration', output='screen',
+        parameters=[render(os.path.join(loc_share, 'config', 'imu_bias_calibration.yaml')), wall,
+                    {'imu_in': '/camera/imu'} if d435i_imu else {}])
+
+    ekf_overrides = dict(wall)
+    if as_bool(context, 'ekf_imu_accel'):
+        ekf_overrides['imu0_config'] = [False, False, False, False, False, False,
+                                        False, False, False, False, False, True,
+                                        True, False, False]
+    ekf = Node(
+        package='robot_localization', executable='ekf_node', name='ekf_filter_node', output='screen',
+        parameters=[wall_clock(os.path.join(loc_share, 'config', 'ekf.yaml')), ekf_overrides])
+
+    actions = [LogInfo(msg='WARNING ' + w) for w in to_measure_warnings()]
+    actions += [rsp, control_node, *spawners, imu_bias, ekf]
+    if as_bool(context, 'arm'):
+        actions.append(Node(package='jgb_rover_bringup', executable='arm_stowed_state.py', output='screen',
+                            parameters=[wall]))
+
+    camera = as_bool(context, 'camera')
+    if camera or d435i_imu:
+        # realsense2_camera (apt: ros-humble-realsense2-camera) publishes camera_depth_frame ... below
+        # camera_link, which the URDF places under the deck front. camera_namespace '' keeps the topics at
+        # /camera/depth/... (as in the simulation); newer drivers default to /camera/camera/...
+        rs_launch = os.path.join(get_package_share_directory('realsense2_camera'), 'launch', 'rs_launch.py')
+        actions.append(IncludeLaunchDescription(
+            PythonLaunchDescriptionSource(rs_launch),
+            launch_arguments={
+                'camera_name': 'camera', 'camera_namespace': '',
+                'enable_depth': 'true' if camera else 'false',
+                'enable_color': LaunchConfiguration('d435_color') if camera else 'false',
+                'enable_infra1': 'false', 'enable_infra2': 'false',
+                # D435i IMU -> /camera/imu (sensor_msgs/Imu, gyro + accel united at the gyro rate,
+                # frame camera_imu_optical_frame); imu_bias_calibration reads it instead of /imu/data_raw
+                'enable_gyro': 'true' if d435i_imu else 'false',
+                'enable_accel': 'true' if d435i_imu else 'false',
+                'gyro_fps': str(int(imu_spec['rate_hz'])), 'accel_fps': str(int(imu_spec['accel_rate_hz'])),
+                'unite_imu_method': '2',      # 2 = linear interpolation (realsense2_camera 4.5x)
+                'pointcloud.enable': 'false', 'align_depth.enable': 'false',
+                'depth_module.profile': LaunchConfiguration('d435_depth_profile'),
+                'rgb_camera.profile': LaunchConfiguration('d435_color_profile'),
+                'initial_reset': 'true',      # a D435 left in a bad state by a killed process
+            }.items()))
+    if camera and as_bool(context, 'perception'):
+        per_share = get_package_share_directory('jgb_rover_perception')
+        actions.append(Node(
+            package='jgb_rover_perception', executable='depth_floor_scan', output='screen',
+            parameters=[os.path.join(per_share, 'config', 'depth_floor_scan.yaml'), wall]))
+        if as_bool(context, 'aruco') and as_bool(context, 'd435_color'):
+            actions.append(Node(
+                package='jgb_rover_perception', executable='aruco_detector', output='screen',
+                parameters=[os.path.join(per_share, 'config', 'aruco_detector.yaml'),
+                            {'use_sim_time': False, 'ground_truth_file': ''}]))
+        if as_bool(context, 'slam'):
+            slam_params = wall_clock(LaunchConfiguration('slam_params_file').perform(context) or os.path.join(
+                get_package_share_directory('jgb_rover_bringup'), 'config', 'slam_toolbox.yaml'))
+            actions.append(Node(
+                package='slam_toolbox', executable='async_slam_toolbox_node', name='slam_toolbox',
+                output='screen',
+                parameters=[slam_params, {'use_sim_time': False,
+                                          'use_scan_matching': as_bool(context, 'slam_scan_matching')}]))
+    if as_bool(context, 'rviz'):
+        actions.append(Node(
+            package='rviz2', executable='rviz2', output='screen',
+            arguments=['-d', os.path.join(get_package_share_directory('jgb_rover_bringup'), 'rviz', 'sim.rviz')],
+            parameters=[wall]))
+    return actions
+
+
+def generate_launch_description():
+    return LaunchDescription([
+        DeclareLaunchArgument('serial_port', default_value='',
+                              description='MCU board serial port; empty = real_hardware.yaml (/dev/jgb_rover_mcu, '
+                                          'falls back to /dev/ttyUSB0)'),
+        DeclareLaunchArgument('camera', default_value='true', description='D435 + depth floor scan'),
+        DeclareLaunchArgument('imu_source', default_value='d435i',
+                              description='d435i (camera IMU, /camera/imu) | mpu6050 (optional GY-521 on the ESP32, /imu/data_raw)'),
+        DeclareLaunchArgument('d435_depth_profile', default_value='640x480x15', description='WxHxFPS'),
+        DeclareLaunchArgument('d435_color', default_value='false', description='D435 colour stream (ArUco needs it)'),
+        DeclareLaunchArgument('d435_color_profile', default_value='640x480x15'),
+        DeclareLaunchArgument('camera_pitch', default_value='',
+                              description='rad down; empty = robot_spec.yaml camera_d435 (0, level)'),
+        DeclareLaunchArgument('arm', default_value='true',
+                              description='SO-101 in the URDF, joints published at the stowed pose (no driver yet)'),
+        DeclareLaunchArgument('perception', default_value='true', description='depth floor scan -> /visual_scan (needs camera)'),
+        DeclareLaunchArgument('slam', default_value='true', description='slam_toolbox on /visual_scan'),
+        DeclareLaunchArgument('slam_params_file', default_value=''),
+        DeclareLaunchArgument('slam_scan_matching', default_value='false'),
+        DeclareLaunchArgument('aruco', default_value='false', description='ArUco landmark detector (needs d435_color:=true)'),
+        DeclareLaunchArgument('ekf_imu_accel', default_value='false'),
+        DeclareLaunchArgument('slow', default_value='false',
+                              description='robot_spec.yaml drive.slow_limits instead of suggested_limits'),
+        DeclareLaunchArgument('rviz', default_value='false', description='RViz (off: the Pi has no display)'),
+        SetEnvironmentVariable('PYTHONNOUSERSITE', '1'),
+        OpaqueFunction(function=launch_setup),
+    ])

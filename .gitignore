@@ -1,0 +1,8 @@
+ros2_ws/build/
+ros2_ws/install/
+ros2_ws/log/
+__pycache__/
+*.pyc
+sim_kit_v2/
+.pytest_cache/
+.vscode/

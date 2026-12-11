@@ -1,0 +1,155 @@
+<?xml version="1.0"?>
+<!-- Gazebo (Fortress) specific parts: surface friction and the ground-truth pose source.
+     Included from jgb_rover.urdf.xacro; uses its properties (spec, sim). -->
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <!-- ===================== surfaces ===================== -->
+  <xacro:macro name="surface" params="link mu">
+    <gazebo reference="${link}">
+      <mu1>${mu}</mu1>
+      <mu2>${mu}</mu2>
+    </gazebo>
+  </xacro:macro>
+
+  <xacro:surface link="left_wheel_link" mu="${sim.wheel.mu}"/>
+  <xacro:surface link="right_wheel_link" mu="${sim.wheel.mu}"/>
+  <xacro:surface link="caster_front_link" mu="${sim.caster.mu}"/>
+  <xacro:surface link="caster_rear_link" mu="${sim.caster.mu}"/>
+
+  <!-- ===================== ros2_control ===================== -->
+  <xacro:property name="controllers_file" value="$(arg controllers_file)"/>
+  <xacro:if value="${controllers_file != ''}">
+    <gazebo>
+      <plugin filename="libgz_ros2_control-system.so" name="gz_ros2_control::GazeboSimROS2ControlPlugin">
+        <parameters>${controllers_file}</parameters>
+        <ros>
+          <remapping>/diff_drive_controller/cmd_vel:=/cmd_vel</remapping>
+          <remapping>/diff_drive_controller/odom:=/wheel/odom</remapping>
+        </ros>
+      </plugin>
+    </gazebo>
+  </xacro:if>
+
+  <!-- ===================== IMU (MPU6050) ===================== -->
+  <!-- 6-axis, no magnetometer: orientation output disabled; downstream treats it as unknown.
+       Gyro bias: gz-sensors draws it once from N(bias_mean, bias_stddev) and gives it a random
+       sign per axis, so the startup calibration node has something real to remove. -->
+  <xacro:property name="imu_n" value="${spec.imu.sim_noise}"/>
+  <xacro:macro name="imu_noise" params="stddev bias_mean bias_stddev">
+    <noise type="gaussian">
+      <mean>0.0</mean>
+      <stddev>${stddev}</stddev>
+      <bias_mean>${bias_mean}</bias_mean>
+      <bias_stddev>${bias_stddev}</bias_stddev>
+    </noise>
+  </xacro:macro>
+  <gazebo reference="${spec.imu.frame}">
+    <sensor name="imu" type="imu">
+      <always_on>true</always_on>
+      <update_rate>${spec.imu.rate_hz}</update_rate>
+      <topic>imu/data_raw</topic>
+      <ignition_frame_id>${spec.imu.frame}</ignition_frame_id>
+      <imu>
+        <enable_orientation>false</enable_orientation>
+        <angular_velocity>
+          <x><xacro:imu_noise stddev="${imu_n.gyro_stddev}" bias_mean="${imu_n.gyro_bias_mean}" bias_stddev="${imu_n.gyro_bias_stddev}"/></x>
+          <y><xacro:imu_noise stddev="${imu_n.gyro_stddev}" bias_mean="${imu_n.gyro_bias_mean}" bias_stddev="${imu_n.gyro_bias_stddev}"/></y>
+          <z><xacro:imu_noise stddev="${imu_n.gyro_stddev}" bias_mean="${imu_n.gyro_bias_mean}" bias_stddev="${imu_n.gyro_bias_stddev}"/></z>
+        </angular_velocity>
+        <linear_acceleration>
+          <x><xacro:imu_noise stddev="${imu_n.accel_stddev}" bias_mean="0.0" bias_stddev="${imu_n.accel_bias_stddev}"/></x>
+          <y><xacro:imu_noise stddev="${imu_n.accel_stddev}" bias_mean="0.0" bias_stddev="${imu_n.accel_bias_stddev}"/></y>
+          <z><xacro:imu_noise stddev="${imu_n.accel_stddev}" bias_mean="0.0" bias_stddev="${imu_n.accel_bias_stddev}"/></z>
+        </linear_acceleration>
+      </imu>
+    </sensor>
+  </gazebo>
+
+  <!-- ===================== camera (RealSense D435) ===================== -->
+  <!-- Two Gazebo sensors on camera_link (they look along +X): colour and depth, with the topics and
+       frame ids realsense2_camera uses on the robot (camera_name:=camera, camera_namespace:=''):
+         camera/color/image_raw + camera/color/camera_info   (frame camera_color_optical_frame)
+         camera/depth/image_rect_raw + camera/depth/camera_info, .../points (frame camera_depth_optical_frame)
+       Gazebo publishes camera_info next to the image topic. Depth is 32FC1 in metres (the real D435
+       gives 16UC1 in mm; depth_floor_scan accepts both). bridge.yaml maps them to ROS. -->
+  <xacro:property name="cam_sim" value="${spec.camera_d435.sim}"/>
+  <xacro:macro name="d435_sensor" params="name type topic frame">
+    <sensor name="${name}" type="${type}">
+      <always_on>true</always_on>
+      <update_rate>${cam_sim.fps}</update_rate>
+      <topic>${topic}</topic>
+      <ignition_frame_id>${frame}</ignition_frame_id>
+      <camera name="${name}">
+        <horizontal_fov>${cam_sim.horizontal_fov}</horizontal_fov>
+        <image>
+          <width>${cam_sim.width}</width>
+          <height>${cam_sim.height}</height>
+          <format>${'R_FLOAT32' if type == 'depth_camera' else 'R8G8B8'}</format>
+        </image>
+        <clip>
+          <near>${cam_sim.clip[0]}</near>
+          <far>${cam_sim.clip[1]}</far>
+        </clip>
+        <xacro:if value="${type == 'depth_camera'}">
+          <noise>
+            <type>gaussian</type>
+            <mean>0.0</mean>
+            <stddev>${cam_sim.depth_noise_stddev}</stddev>
+          </noise>
+        </xacro:if>
+      </camera>
+    </sensor>
+  </xacro:macro>
+  <gazebo reference="${cam_spec.frame}">
+    <xacro:d435_sensor name="d435_color" type="camera" topic="camera/color/image_raw" frame="camera_color_optical_frame"/>
+    <xacro:d435_sensor name="d435_depth" type="depth_camera" topic="camera/depth/image_rect_raw" frame="camera_depth_optical_frame"/>
+  </gazebo>
+
+  <!-- ===================== lidar (optional) ===================== -->
+  <xacro:if value="${'$(arg lidar)' != 'none'}">
+    <xacro:property name="lid_sim" value="${spec.lidar.models['$(arg lidar)']}"/>
+    <gazebo reference="${spec.lidar.frame}">
+      <sensor name="lidar" type="gpu_lidar">
+        <always_on>true</always_on>
+        <update_rate>${lid_sim['scan_hz']}</update_rate>
+        <topic>${spec.lidar.topic[1:]}</topic>
+        <ignition_frame_id>${spec.lidar.frame}</ignition_frame_id>
+        <ray>
+          <scan>
+            <horizontal>
+              <samples>${lid_sim['samples']}</samples>
+              <resolution>1</resolution>
+              <min_angle>${-pi}</min_angle>
+              <max_angle>${pi - 2 * pi / lid_sim['samples']}</max_angle>
+            </horizontal>
+          </scan>
+          <range>
+            <min>${lid_sim['range'][0]}</min>
+            <max>${lid_sim['range'][1]}</max>
+          </range>
+          <noise>
+            <type>gaussian</type>
+            <mean>0.0</mean>
+            <stddev>${spec.lidar.sim_range_noise_stddev}</stddev>
+          </noise>
+        </ray>
+      </sensor>
+    </gazebo>
+  </xacro:if>
+
+  <!-- ===================== ground truth ===================== -->
+  <!-- Pose/twist of the model frame (= base_footprint) in the world. Bridged to
+       /ground_truth/odom. Not published on /tf, so it cannot fight with the EKF or SLAM. -->
+  <gazebo>
+    <plugin filename="ignition-gazebo-odometry-publisher-system"
+            name="ignition::gazebo::systems::OdometryPublisher">
+      <odom_frame>world</odom_frame>
+      <robot_base_frame>base_footprint</robot_base_frame>
+      <odom_topic>/ground_truth/odom</odom_topic>
+      <tf_topic>/ground_truth/tf_unused</tf_topic>
+      <odom_publish_frequency>${sim.ground_truth.publish_rate_hz}</odom_publish_frequency>
+      <dimensions>3</dimensions>
+    </plugin>
+  </gazebo>
+
+</robot>

@@ -1,0 +1,46 @@
+<?xml version="1.0"?>
+<!-- SRDF for arm_rover. Named poses come from robot_spec.yaml arm_so101.poses; the disabled collision
+     pairs from config/disabled_collisions.yaml (scripts/gen_disabled_collisions.py writes it). -->
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="arm_rover">
+  <xacro:property name="spec" value="${xacro.load_yaml('$(find jgb_rover_description)/config/robot_spec.yaml')}"/>
+  <xacro:property name="acm" value="${xacro.load_yaml('$(find jgb_rover_moveit_config)/config/disabled_collisions.yaml')}"/>
+  <xacro:property name="p" value="arm_"/>
+  <xacro:property name="arm_joints" value="${[j for j in spec.arm_so101.joints if j != 'gripper']}"/>
+
+  <group name="arm">
+    <chain base_link="${p}base_link" tip_link="${p}gripper_frame_link"/>
+  </group>
+  <group name="gripper">
+    <joint name="${p}gripper"/>
+  </group>
+  <end_effector name="gripper" parent_link="${p}gripper_link" group="gripper" parent_group="arm"/>
+
+  <xacro:macro name="arm_state" params="pose names">
+    <xacro:if value="${names}">
+      <joint name="${p}${names[0]}" value="${spec.arm_so101.poses[pose][names[0]]}"/>
+      <xacro:arm_state pose="${pose}" names="${names[1:]}"/>
+    </xacro:if>
+  </xacro:macro>
+  <xacro:macro name="states" params="poses">
+    <xacro:if value="${poses}">
+      <group_state name="${poses[0]}" group="arm">
+        <xacro:arm_state pose="${poses[0]}" names="${arm_joints}"/>
+      </group_state>
+      <xacro:states poses="${poses[1:]}"/>
+    </xacro:if>
+  </xacro:macro>
+  <xacro:states poses="${list(spec.arm_so101.poses.keys())}"/>
+  <group_state name="open" group="gripper"><joint name="${p}gripper" value="1.0"/></group_state>
+  <group_state name="closed" group="gripper"><joint name="${p}gripper" value="0.0"/></group_state>
+
+  <passive_joint name="left_wheel_joint"/>
+  <passive_joint name="right_wheel_joint"/>
+
+  <xacro:macro name="disable" params="pairs">
+    <xacro:if value="${pairs}">
+      <disable_collisions link1="${pairs[0][0]}" link2="${pairs[0][1]}" reason="${pairs[0][2]}"/>
+      <xacro:disable pairs="${pairs[1:]}"/>
+    </xacro:if>
+  </xacro:macro>
+  <xacro:disable pairs="${acm['pairs']}"/>
+</robot>
