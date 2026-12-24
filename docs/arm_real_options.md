@@ -2,7 +2,7 @@
 
 **Status:** the real arm has no ROS driver yet. `bringup_real.launch.py arm:=true` publishes the arm
 joints at the `stowed` pose (`arm_stowed_state.py`) so TF is complete. Today the arm moves through
-the LeRobot twin in `~/personal_projects/so101` over its own USB bus adapter.
+the LeRobot twin in a separate LeRobot + MuJoCo project over its own USB bus adapter.
 
 **Goal:** the real robot exposes the same interface as the simulation, so MoveIt and our scripts work
 unchanged:

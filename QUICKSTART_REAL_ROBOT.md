@@ -197,7 +197,7 @@ as soon as `/dev/rplidar` exists; `slam_source:=camera` or `lidar:=none` goes ba
 ### SO-101 arm
 
 No ROS driver for the arm yet: the launch publishes its joints at the stowed pose so TF and RViz show it
-(`arm:=false` leaves it out). To move the real arm now, use the LeRobot twin in `~/personal_projects/so101`
+(`arm:=false` leaves it out). To move the real arm now, use the LeRobot twin in a separate LeRobot project
 with the bus adapter on the Pi's USB. **Don't move the arm while charging** (bus voltage).
 
 ---

@@ -128,7 +128,7 @@ arm_so101:                       # SO-101 follower (TheRobotStudio / LeRobot), 6
     warning: "some collision-free paths pass within 1 mm of the D435 bracket (v1, tighter with v2): add it to the planning scene"
   power: 12 V from the robot battery through its own 5 A fuse
   planning:                      # repo-only: read by jgb_rover_moveit_config (MoveIt model only, Gazebo keeps the plain box)
-    camera_box_padding: 0.015    # m added on every side of the d435_and_bracket collision box (PROMPT phase 4)
+    camera_box_padding: 0.015    # m added on every side of the d435_and_bracket collision box (hw_v2_plan.md phase 4)
     max_velocity: 4.7            # rad/s per arm joint: ST-3215 at 12 V ~0.222 s / 60 deg no-load (URDF says 10, too high)
     max_velocity_scaling: 0.5
     max_acceleration: 2.0        # rad/s^2 per arm joint, for time parameterisation (URDF has no acceleration limits)

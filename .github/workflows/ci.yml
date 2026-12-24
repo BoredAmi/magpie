@@ -1,0 +1,20 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the Docker image
+        run: docker compose -f docker/compose.yaml build
+      - name: Build the workspace and run the checks
+        run: docker compose -f docker/compose.yaml run --rm -T dev docker/run_checks.sh

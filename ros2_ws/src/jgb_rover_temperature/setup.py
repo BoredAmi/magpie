@@ -16,7 +16,7 @@ setup(
     install_requires=['setuptools'],
     zip_safe=True,
     maintainer='ami',
-    maintainer_email='azmozgame@gmail.com',
+    maintainer_email='127254505+BoredAmi@users.noreply.github.com',
     description='MCP9808 driver, simulated sensor and temperature heatmap for jgb_rover.',
     license='MIT',
     tests_require=['pytest'],

@@ -4,7 +4,7 @@
   <name>jgb_rover_temperature</name>
   <version>0.1.0</version>
   <description>MCP9808 temperature sensor for jgb_rover: I2C driver, simulated sensor, and a temperature heatmap built in the map frame.</description>
-  <maintainer email="azmozgame@gmail.com">ami</maintainer>
+  <maintainer email="127254505+BoredAmi@users.noreply.github.com">ami</maintainer>
   <license>MIT</license>
 
   <exec_depend>rclpy</exec_depend>

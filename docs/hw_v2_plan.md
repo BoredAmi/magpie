@@ -20,7 +20,7 @@ package, topic and frame names are unchanged (`jgb_rover_*`). The robot name is 
 
 Wiring: [`wiring_v2.png`](wiring_v2.png). Real-robot steps: [`../QUICKSTART_REAL_ROBOT.md`](../QUICKSTART_REAL_ROBOT.md).
 
-## Phases (PROMPT.md) and status
+## Phases and status
 
 | phase | content | status |
 |---|---|---|

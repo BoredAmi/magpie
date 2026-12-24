@@ -4,7 +4,7 @@
   <name>jgb_rover_hardware</name>
   <version>0.1.0</version>
   <description>ros2_control hardware interface for the real jgb_rover: wheels and IMU on the MCU board (Teensy 4.1, firmware/teensy41).</description>
-  <maintainer email="azmozgame@gmail.com">ami</maintainer>
+  <maintainer email="127254505+BoredAmi@users.noreply.github.com">ami</maintainer>
   <license>MIT</license>
 
   <buildtool_depend>ament_cmake</buildtool_depend>

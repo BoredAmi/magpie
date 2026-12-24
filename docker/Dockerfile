@@ -15,6 +15,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
       ros-humble-robot-localization \
       ros-humble-slam-toolbox \
       ros-humble-nav2-map-server \
+      ros-humble-moveit \
       ros-humble-teleop-twist-keyboard \
       ros-humble-xacro \
       ros-humble-joint-state-publisher-gui \

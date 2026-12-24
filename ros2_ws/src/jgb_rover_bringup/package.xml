@@ -4,7 +4,7 @@
   <name>jgb_rover_bringup</name>
   <version>0.1.0</version>
   <description>Top-level launch files and evaluation scripts for jgb_rover.</description>
-  <maintainer email="azmozgame@gmail.com">ami</maintainer>
+  <maintainer email="127254505+BoredAmi@users.noreply.github.com">ami</maintainer>
   <license>MIT</license>
 
   <buildtool_depend>ament_cmake</buildtool_depend>

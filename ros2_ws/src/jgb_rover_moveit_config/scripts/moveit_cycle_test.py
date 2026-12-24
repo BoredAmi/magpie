@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""PROMPT phase 4 check: plan + execute stowed <-> front_pick --cycles times through MoveIt (move_group).
+"""Phase 4 check (docs/hw_v2_plan.md): plan + execute stowed <-> front_pick --cycles times through MoveIt (move_group).
 
 Per move: success, planning time (wall time of a separate plan-only request, round trip included), execution time, and the minimum clearance between the arm and the
 D435 + bracket box (the plain box, not MoveIt's padded one), along the planned trajectory. Clearance

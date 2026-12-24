@@ -4,7 +4,7 @@
   <name>jgb_rover_moveit_config</name>
   <version>0.1.0</version>
   <description>MoveIt 2 configuration for the SO-101 arm on arm_rover (groups, named poses from robot_spec.yaml, padded D435 bracket).</description>
-  <maintainer email="azmozgame@gmail.com">ami</maintainer>
+  <maintainer email="127254505+BoredAmi@users.noreply.github.com">ami</maintainer>
   <license>MIT</license>
 
   <buildtool_depend>ament_cmake</buildtool_depend>

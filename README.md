@@ -1,7 +1,28 @@
-# arm_rover: differential-drive rover + SO-101 arm (ROS 2 Humble, Gazebo Fortress)
+# Magpie: a home-built mobile manipulator (ROS 2)
 
-A differential-drive rover with an SO-101 arm on its deck. It runs in Gazebo and on the real robot
-with the same topics, frames and message types.
+[![CI](https://github.com/BoredAmi/magpie/actions/workflows/ci.yml/badge.svg)](https://github.com/BoredAmi/magpie/actions/workflows/ci.yml)
+
+Magpie is a differential-drive rover with an SO-101 arm, an RGB-D camera and a lidar. The goal: it maps
+a room, finds small objects on the floor, picks them up and puts them in a tray, on its own. The chassis,
+electronics, firmware and ROS 2 software are all in this repository.
+
+## Status
+
+| part | simulation | real robot |
+|---|---|---|
+| Driving, wheel speed control | working, [measured](#measured-results) | working |
+| RealSense D435i (depth, colour, IMU) | working | working |
+| Wheel + gyro odometry (EKF) | working, measured | not measured yet |
+| Mapping with the RPLIDAR C1 | working, measured | next |
+| Arm motion | MoveIt 2, measured | working through LeRobot; ROS 2 driver to do |
+| Autonomous navigation (Nav2) | planned | planned |
+| Finding objects and remembering where they are | planned | planned |
+| Picking up and tidying | planned | planned |
+| Learned grasping compared with classical grasping | | planned |
+
+**All numbers in this README come from simulation** unless a row says otherwise.
+
+## What is in here
 
 - **Drive:** `ros2_control` diff drive (`/cmd_vel` → wheels → `/wheel/odom`), gyro bias
   calibration and a `robot_localization` EKF (wheel odometry + gyro → `odom → base_footprint`).
@@ -15,7 +36,7 @@ with the same topics, frames and message types.
   the robot itself (`/scan_raw` → `/scan`), and `slam_toolbox` maps from `/scan` with scan matching.
 - **Checks:** every stage has an evaluation script with measured numbers ([results](#measured-results)).
 
-Packages keep the `jgb_rover_` prefix; `arm_rover` is the robot's name. Hardware v2 plan and status:
+Packages keep the `jgb_rover_` prefix, and the robot model is called `arm_rover`. Hardware v2 plan and status:
 [`docs/hw_v2_plan.md`](docs/hw_v2_plan.md). Wiring: [`docs/wiring_v2.png`](docs/wiring_v2.png).
 Real robot: [`QUICKSTART_REAL_ROBOT.md`](QUICKSTART_REAL_ROBOT.md).
 
@@ -94,8 +115,10 @@ export PYTHONNOUSERSITE=1
 ```
 
 A Docker image with the same stack: `docker compose -f docker/compose.yaml build`, then
-`docker compose -f docker/compose.yaml run --rm dev` and `build_ws` inside (GPU via
-`nvidia-container-toolkit`, host network, repository mounted live).
+`docker compose -f docker/compose.yaml run --rm dev` and `build_ws` inside (host network, repository
+mounted live). It runs without a GPU; for an NVIDIA one add `-f docker/compose.nvidia.yaml`
+(needs `nvidia-container-toolkit`). `docker/run_checks.sh` in the container builds the workspace and runs
+the same checks as CI.
 
 ## Build
 
@@ -364,3 +387,7 @@ ros2_ws/src/
   jgb_rover_moveit_config/      SRDF xacro, kinematics, controllers, move_group.launch.py, gen_disabled_collisions, moveit_cycle_test
   jgb_rover_bringup/            bringup_sim / bringup_real launch, slam config, scripts (tests, evaluation, arm_pose_test, render_robot)
 ```
+
+## Licence
+
+[MIT](LICENSE). Files from other projects are listed in [`THIRD_PARTY.md`](THIRD_PARTY.md).

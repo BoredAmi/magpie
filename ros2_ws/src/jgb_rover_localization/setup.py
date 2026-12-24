@@ -16,7 +16,7 @@ setup(
     install_requires=['setuptools'],
     zip_safe=True,
     maintainer='ami',
-    maintainer_email='azmozgame@gmail.com',
+    maintainer_email='127254505+BoredAmi@users.noreply.github.com',
     description='IMU bias calibration and EKF config for jgb_rover.',
     license='MIT',
     entry_points={
