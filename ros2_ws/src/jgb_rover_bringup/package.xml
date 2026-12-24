@@ -27,6 +27,7 @@
   <exec_depend>jgb_rover_perception</exec_depend>
   <exec_depend>jgb_rover_temperature</exec_depend>
   <exec_depend>slam_toolbox</exec_depend>
+  <!-- real robot only, built from source (QUICKSTART_REAL_ROBOT.md): sllidar_ros2 -->
   <exec_depend>nav2_map_server</exec_depend>
   <exec_depend>python3-opencv</exec_depend>
   <exec_depend>rviz2</exec_depend>

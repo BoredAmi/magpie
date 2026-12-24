@@ -112,7 +112,7 @@
       <sensor name="lidar" type="gpu_lidar">
         <always_on>true</always_on>
         <update_rate>${lid_sim['scan_hz']}</update_rate>
-        <topic>${spec.lidar.topic[1:]}</topic>
+        <topic>${spec.lidar.raw_topic[1:]}</topic>
         <ignition_frame_id>${spec.lidar.frame}</ignition_frame_id>
         <ray>
           <scan>

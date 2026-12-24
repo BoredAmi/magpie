@@ -1,11 +1,12 @@
 """Bringup for the REAL arm_rover: ESP32 DevKit board (wheels, optional MPU6050) over USB-UART at 921600 baud through ros2_control,
 IMU bias calibration, EKF, and optionally the RealSense D435 (under the deck front), the depth floor
-scan and slam_toolbox. The SO-101 has no ROS driver yet: its joints are published at the stowed pose.
+scan, the RPLIDAR C1 (rear seat) and slam_toolbox. The SO-101 has no ROS driver yet: its joints are published at the stowed pose.
 The same nodes and topics as bringup_sim.launch.py, with wall-clock time. No temperature sensor (not fitted for now).
 
   ros2 launch jgb_rover_bringup bringup_real.launch.py                      # everything
   ros2 launch jgb_rover_bringup bringup_real.launch.py camera:=false        # drive + odometry only
   ros2 launch jgb_rover_bringup bringup_real.launch.py serial_port:=/dev/ttyUSB0
+  ros2 launch jgb_rover_bringup bringup_real.launch.py lidar:=none          # without the lidar
   ros2 launch jgb_rover_bringup bringup_real.launch.py slow:=true             # walking pace
 
 Keep the robot still for the first 3 s (gyro bias calibration).
@@ -51,10 +52,23 @@ def launch_setup(context):
     d435i_imu = LaunchConfiguration('imu_source').perform(context) == 'd435i'
     imu_spec = load_spec()['imu']
 
+    # RPLIDAR C1: skipped with a warning when its serial port is missing (not mounted / not plugged in)
+    lidar = LaunchConfiguration('lidar').perform(context)
+    lidar_spec = load_spec()['lidar']
+    lidar_port = LaunchConfiguration('lidar_port').perform(context) or lidar_spec['driver']['serial_port']
+    lidar_warning = []
+    if lidar not in ('none', 'rplidar_c1'):
+        raise RuntimeError(f'lidar:={lidar}: only rplidar_c1 has a driver on the real robot')
+    if lidar != 'none' and not os.path.exists(lidar_port):
+        lidar_warning = [LogInfo(msg=f'WARNING lidar: {lidar_port} not found, starting without the lidar '
+                                     '(plugged in? udev rule installed? see QUICKSTART_REAL_ROBOT.md)')]
+        lidar = 'none'
+
     robot_description = ParameterValue(Command(
         ['xacro ', os.path.join(desc_share, 'urdf', 'jgb_rover.urdf.xacro'),
          ' sim_gazebo:=false',
          ' arm:=', LaunchConfiguration('arm'),
+         ' lidar:=', lidar,
          ' camera_pitch:=', LaunchConfiguration('camera_pitch'),
          ' serial_port:=', LaunchConfiguration('serial_port')]),
         value_type=str)
@@ -99,10 +113,23 @@ def launch_setup(context):
         parameters=[wall_clock(os.path.join(loc_share, 'config', 'ekf.yaml')), ekf_overrides])
 
     actions = [LogInfo(msg='WARNING ' + w) for w in to_measure_warnings()]
-    actions += [rsp, control_node, *spawners, imu_bias, ekf]
+    actions += lidar_warning + [rsp, control_node, *spawners, imu_bias, ekf]
     if as_bool(context, 'arm'):
         actions.append(Node(package='jgb_rover_bringup', executable='arm_stowed_state.py', output='screen',
                             parameters=[wall]))
+
+    if lidar != 'none':
+        # Slamtec's driver publishes 'scan'; scan_self_filter turns /scan_raw into /scan
+        actions.append(Node(
+            package='sllidar_ros2', executable='sllidar_node', name='sllidar_node', output='screen',
+            parameters=[{'channel_type': 'serial', 'serial_port': lidar_port,
+                         'serial_baudrate': int(lidar_spec['driver']['baud']), 'frame_id': lidar_spec['frame'],
+                         'inverted': False, 'angle_compensate': True,
+                         'scan_mode': lidar_spec['driver']['scan_mode']}],
+            remappings=[('scan', lidar_spec['raw_topic'])]))
+        actions.append(Node(
+            package='jgb_rover_perception', executable='scan_self_filter', output='screen',
+            parameters=[wall, {'model': lidar}]))
 
     camera = as_bool(context, 'camera')
     if camera or d435i_imu:
@@ -138,14 +165,19 @@ def launch_setup(context):
                 package='jgb_rover_perception', executable='aruco_detector', output='screen',
                 parameters=[os.path.join(per_share, 'config', 'aruco_detector.yaml'),
                             {'use_sim_time': False, 'ground_truth_file': ''}]))
-        if as_bool(context, 'slam'):
-            slam_params = wall_clock(LaunchConfiguration('slam_params_file').perform(context) or os.path.join(
-                get_package_share_directory('jgb_rover_bringup'), 'config', 'slam_toolbox.yaml'))
-            actions.append(Node(
-                package='slam_toolbox', executable='async_slam_toolbox_node', name='slam_toolbox',
-                output='screen',
-                parameters=[slam_params, {'use_sim_time': False,
-                                          'use_scan_matching': as_bool(context, 'slam_scan_matching')}]))
+    source = LaunchConfiguration('slam_source').perform(context)
+    use_lidar = lidar != 'none' and source in ('auto', 'lidar')
+    if as_bool(context, 'slam') and (use_lidar or (camera and as_bool(context, 'perception'))):
+        cfg = os.path.join(get_package_share_directory('jgb_rover_bringup'), 'config')
+        files = [wall_clock(LaunchConfiguration('slam_params_file').perform(context)
+                            or os.path.join(cfg, 'slam_toolbox.yaml'))]
+        if use_lidar:
+            files.append(os.path.join(cfg, 'slam_toolbox_lidar.yaml'))
+        matching = LaunchConfiguration('slam_scan_matching').perform(context)
+        actions.append(Node(
+            package='slam_toolbox', executable='async_slam_toolbox_node', name='slam_toolbox', output='screen',
+            parameters=[*files, {'use_sim_time': False,
+                                 'use_scan_matching': use_lidar if matching == 'auto' else matching == 'true'}]))
     if as_bool(context, 'rviz'):
         actions.append(Node(
             package='rviz2', executable='rviz2', output='screen',
@@ -159,6 +191,8 @@ def generate_launch_description():
         DeclareLaunchArgument('serial_port', default_value='',
                               description='MCU board serial port; empty = real_hardware.yaml (/dev/jgb_rover_mcu, '
                                           'falls back to /dev/ttyUSB0)'),
+        DeclareLaunchArgument('lidar', default_value='rplidar_c1', description='rplidar_c1 | none'),
+        DeclareLaunchArgument('lidar_port', default_value='', description='empty = robot_spec.yaml (/dev/rplidar)'),
         DeclareLaunchArgument('camera', default_value='true', description='D435 + depth floor scan'),
         DeclareLaunchArgument('imu_source', default_value='d435i',
                               description='d435i (camera IMU, /camera/imu) | mpu6050 (optional GY-521 on the ESP32, /imu/data_raw)'),
@@ -170,9 +204,12 @@ def generate_launch_description():
         DeclareLaunchArgument('arm', default_value='true',
                               description='SO-101 in the URDF, joints published at the stowed pose (no driver yet)'),
         DeclareLaunchArgument('perception', default_value='true', description='depth floor scan -> /visual_scan (needs camera)'),
-        DeclareLaunchArgument('slam', default_value='true', description='slam_toolbox on /visual_scan'),
+        DeclareLaunchArgument('slam', default_value='true', description='slam_toolbox'),
+        DeclareLaunchArgument('slam_source', default_value='auto',
+                              description='auto (lidar if there is one, else camera) | lidar (/scan) | camera (/visual_scan)'),
         DeclareLaunchArgument('slam_params_file', default_value=''),
-        DeclareLaunchArgument('slam_scan_matching', default_value='false'),
+        DeclareLaunchArgument('slam_scan_matching', default_value='auto',
+                              description='auto: on with the lidar, off with the camera scan (see README) | true | false'),
         DeclareLaunchArgument('aruco', default_value='false', description='ArUco landmark detector (needs d435_color:=true)'),
         DeclareLaunchArgument('ekf_imu_accel', default_value='false'),
         DeclareLaunchArgument('slow', default_value='false',

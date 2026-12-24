@@ -171,11 +171,11 @@ def main():
     lid = spec['lidar']
     model = next((a.split(':=')[1] for a in xacro_args if a.startswith('lidar:=')), 'none')
     if model != 'none':
-        seat = lid['seat']
+        seat, m = lid['seat'], lid['models'][model]
         T = u.pose(lid['frame'])
         r.pos(f'{lid["frame"]} (lidar {model}, scan plane)', T[:3, 3],
-              seat['lidar_centre_xy'] + [seat['top_z'] + lid['models'][model]['scan_plane_above_seat']])
-        r.rot(f'{lid["frame"]} orientation', T[:3, :3], [0, 0, 0])
+              seat['lidar_centre_xy'] + [seat['top_z'] + m.get('plate', {}).get('thickness', 0.0) + m['scan_plane_above_base']])
+        r.rot(f'{lid["frame"]} orientation', T[:3, :3], [0, 0, m['yaw']])
     else:
         r.line(lid['frame'] not in u.links, 'lidar', f'none in the URDF (lidar:=none; spec fitted: {lid["fitted"]})')
 

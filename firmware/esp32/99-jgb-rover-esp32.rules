@@ -1,12 +1,13 @@
 # jgb_rover ESP32 board behind a USB-UART chip -> /dev/jgb_rover_mcu, readable by the dialout group.
-# CP210x (most DevKits) and CH340 (cheap clones). These chips have no per-board product name, so
-# the link is created for ANY such device: do not plug two of them in at once.
+# This robot's ESP32 has a CH340 (1a86:7523). The RPLIDAR C1's USB adapter is a CP2102 (10c4:ea60) and gets
+# /dev/rplidar, so a CP210x ESP32 DevKit must NOT be used together with it (same USB ID).
+# The chips have no per-board product name: do not plug two of the same kind in at once.
 # Install:
 #   sudo cp firmware/esp32/99-jgb-rover-esp32.rules /etc/udev/rules.d/
 #   sudo udevadm control --reload-rules && sudo udevadm trigger
 #   sudo usermod -aG dialout $USER     # then log out and in
-SUBSYSTEM=="tty", ATTRS{idVendor}=="10c4", ATTRS{idProduct}=="ea60", SYMLINK+="jgb_rover_mcu", GROUP="dialout", MODE="0660"
+SUBSYSTEM=="tty", ATTRS{idVendor}=="10c4", ATTRS{idProduct}=="ea60", SYMLINK+="rplidar", GROUP="dialout", MODE="0660"
 SUBSYSTEM=="tty", ATTRS{idVendor}=="1a86", ATTRS{idProduct}=="7523", SYMLINK+="jgb_rover_mcu", GROUP="dialout", MODE="0660"
-# ModemManager probes new serial devices with AT commands; keep it away from the board
+# ModemManager probes new serial devices with AT commands; keep it away from both
 ATTRS{idVendor}=="10c4", ATTRS{idProduct}=="ea60", ENV{ID_MM_DEVICE_IGNORE}="1"
 ATTRS{idVendor}=="1a86", ATTRS{idProduct}=="7523", ENV{ID_MM_DEVICE_IGNORE}="1"

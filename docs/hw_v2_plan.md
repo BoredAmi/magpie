@@ -9,10 +9,10 @@ package, topic and frame names are unchanged (`jgb_rover_*`). The robot name is 
 | | v1 (mobile repo) | v2 (this repo) |
 |---|---|---|
 | body | printed chassis | body 7.5 mm higher, deck on legs, motors mounted the other way up (bracket on the base underside) |
-| camera | USB webcam on a 9b mount | **RealSense D435i** hanging under the deck front, level, glass at x = 0.120 m |
+| camera | USB webcam on a 9b mount | **RealSense D435i** hanging under the deck front, level, glass at x = 0.135 m (mount v2, Dec 24; v1: 0.120) |
 | IMU | GY-521 (MPU6050) on the Teensy | **D435i built-in IMU** (`/camera/imu`, 200 Hz); GY-521 optional, not fitted |
 | arm | none | **SO-101** follower on an adapter on the deck (prefix `arm_`) |
-| lidar | none | seat designed on the rear, **not fitted** (`lidar:=ld19|rplidar_c1|rplidar_a1` in sim) |
+| lidar | none | **RPLIDAR C1** on the rear seat + plate (`/scan`, SLAM) |
 | MCU | Teensy 4.1 | **ESP32 DevKit (ESP32-WROOM-32)** over USB-UART, 921600 baud (`firmware/esp32`) |
 | temperature | MCP9808 on the Pi | **not fitted** for now (sim: `temperature:=true`) |
 | breadboard | on the deck | removed (the arm adapter plugs into its pocket) |
@@ -50,6 +50,9 @@ Filled in from `results/hw_v2/` and `results/arm/`:
 | lidar `ld19` | `/scan` 9.6 Hz, 450 beams, frame `laser_link`, 0.02–12 m. Nearest hit 0.04 m: the robot's own body in front of the seat (the spec expects ~246° clear, centred on the back), so mask that sector before using `/scan` for SLAM |
 
 ## Still to do on the real robot
+
+- RPLIDAR C1: mount, new udev rule, direction check (QUICKSTART, RPLIDAR C1).
+- Numbers with the C1 and camera mount v2: README "Measured results", `results/lidar_c1/`.
 
 - Flash the ESP32, `rover_cli.py info` / `check` (encoder direction may need flipping), first drive.
 - `sudo apt install ros-humble-realsense2-camera`; check `/camera/imu` ~200 Hz and `/camera/depth/image_rect_raw`.

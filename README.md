@@ -7,12 +7,12 @@ with the same topics, frames and message types.
   calibration and a `robot_localization` EKF (wheel odometry + gyro → `odom → base_footprint`).
 - **Camera:** RealSense **D435i** hanging under the deck front. Its depth image becomes a
   `LaserScan` (`depth_floor_scan` → `/visual_scan`), its IMU drives the EKF, and `slam_toolbox`
-  builds the map.
+  builds the map when there is no lidar.
 - **Arm:** **SO-101** (6 × Feetech ST-3215) with `arm_controller` (JointTrajectoryController) and
   `gripper_controller`, plus a MoveIt 2 config (`jgb_rover_moveit_config`). MoveIt keeps 15 mm away
   from the D435 bracket.
-- **Lidar:** option `lidar:=ld19|rplidar_c1|rplidar_a1`. The rear seat is designed, but no lidar
-  is fitted yet.
+- **Lidar:** **RPLIDAR C1** (Waveshare 26535) on the rear seat. `scan_self_filter` removes the hits on
+  the robot itself (`/scan_raw` → `/scan`), and `slam_toolbox` maps from `/scan` with scan matching.
 - **Checks:** every stage has an evaluation script with measured numbers ([results](#measured-results)).
 
 Packages keep the `jgb_rover_` prefix; `arm_rover` is the robot's name. Hardware v2 plan and status:
@@ -62,7 +62,7 @@ Real robot: [`QUICKSTART_REAL_ROBOT.md`](QUICKSTART_REAL_ROBOT.md).
 | microcontroller | **ESP32 DevKit** (ESP32-WROOM-32), USB-UART 921600 baud, wheel speed loop at 100 Hz | `jgb_rover_hardware/JgbRoverSystem` on the real robot |
 | camera + IMU | **RealSense D435i** under the deck front, level, centre 0.1775 m high; its BMI055 IMU at 200 Hz | `camera_link` + depth/colour optical frames; `imu_link` at the camera |
 | arm | **SO-101** follower, 6 × ST-3215-C018, 12 V bus through its own 5 A fuse | upstream URDF (commit 141aea7), prefix `arm_` |
-| lidar | **not fitted**; seat on the rear (LD19 / RPLIDAR C1 / A1 fit) | `lidar:=…` adds `laser_link` and `/scan` |
+| lidar | **RPLIDAR C1**, 0.05–12 m, 10 Hz, on the rear seat + 6 mm plate; laser 0.156 m high, ~250° clear (not to the front) | `laser_link`, `/scan` |
 | temperature | MCP9808 **not fitted** for now | `temp_sensor_link` frame; sim sensor behind `temperature:=true` |
 | computer | laptop for now (USB-C to the D435i), Raspberry Pi 4 later (blue USB-A 3.0 port) | |
 | battery | 12 V 12 Ah AGM | in `mass_properties` |
@@ -121,9 +121,10 @@ Keep the robot still for the first 3 s (gyro bias calibration).
 |----------|---------|---------|
 | `world` | `apartment` | `apartment`, `apartment_slip` (low-friction patches) or an `.sdf` path |
 | `arm` | `true` | SO-101 + `arm_controller` + `gripper_controller` |
-| `lidar` | `none` | `ld19`, `rplidar_c1`, `rplidar_a1`: rear lidar on `/scan` (frame `laser_link`) |
+| `lidar` | `rplidar_c1` | rear lidar on `/scan` (frame `laser_link`); also `ld19`, `rplidar_a1`, `none` |
+| `slam_source` | `auto` | scan for SLAM: `lidar` (`/scan`), `camera` (`/visual_scan`); `auto` = lidar if there is one |
 | `perception` | `depth` | `depth_floor_scan` on the D435 depth image; `visual`: the old monocular floor scan on the colour image; `none` |
-| `slam` | `true` | `slam_toolbox` on `/visual_scan` (`slam_scan_matching:=false` by default, [why](#configuration)) |
+| `slam` | `true` | `slam_toolbox`; `slam_scan_matching` is on with the lidar, off with the camera ([why](#configuration)) |
 | `camera_pitch` | spec (0, level) | camera tilt down [rad] |
 | `inject_errors` | `false` | left wheel 1.5 % smaller |
 | `ekf_imu_accel` | `false` | also fuse IMU forward acceleration |
@@ -195,7 +196,7 @@ ros2 launch jgb_rover_moveit_config move_group.launch.py rviz:=true    # MotionP
 | `/camera/depth/color/points` | `PointCloud2` | bridge | `realsense2_camera` (if enabled) |
 | `/visual_scan` | `LaserScan` | `depth_floor_scan` | same |
 | `/map` | `OccupancyGrid` | `slam_toolbox` | same |
-| `/scan` | `LaserScan` | Gazebo lidar (`lidar:=…`) | lidar driver when fitted |
+| `/scan_raw` → `/scan` | `LaserScan` | Gazebo lidar → `scan_self_filter` | `sllidar_ros2` → `scan_self_filter` |
 | `/arm_controller/follow_joint_trajectory`, `/gripper_controller/gripper_cmd` | actions | `gz_ros2_control` | arm driver ([options](docs/arm_real_options.md)) |
 | `/ground_truth/odom`, `/clock` | | Gazebo | (none) |
 
@@ -206,7 +207,7 @@ base_link ─▶ camera_link ─▶ camera_optical_frame
           (sim) camera_link ─▶ camera_depth_frame ─▶ camera_depth_optical_frame, camera_color_frame ─▶ …_optical_frame
           (real) the same optical frames come from realsense2_camera
 base_link ─▶ arm_base_link ─▶ arm_shoulder_link ─▶ … ─▶ arm_gripper_link ─▶ arm_gripper_frame_link, arm_moving_jaw…
-base_link ─▶ laser_link                                         (only with lidar:=…)
+base_link ─▶ laser_link                                         (not with lidar:=none)
 base_footprint ─▶ visual_scan_link
 ```
 
@@ -235,9 +236,9 @@ The ground truth is a topic only, never on `/tf`. `diff_drive_controller` has
   updates.
 - **Depth floor scan (`depth_floor_scan.yaml`):** points between the floor and the robot's height
   become obstacles; the stowed arm reaches 0.412 m. It accepts 32FC1 (m) and 16UC1 (mm).
-- **SLAM (`slam_toolbox.yaml`):** `online_async`, 0.03 m. **Scan matching is off by default.**
-  On the narrow camera scan it produced false matches; it can be retried with
-  `slam_scan_matching:=true`, especially with a lidar.
+- **SLAM (`slam_toolbox.yaml`):** `online_async`, 0.03 m. With the lidar, `slam_toolbox_lidar.yaml` is
+  loaded on top and scan matching is on. **With the camera scan, matching is off**: on that narrow
+  scan it produced false matches.
 
 ## Measured results
 
@@ -257,6 +258,17 @@ Headless Gazebo runs on this PC (RTX 3060). Plots, maps and JSON are in `results
 | `arm_pose_test.py` | **PASS**: stowed → front_pick → stowed in 3.02–3.04 s each, final joint error ≤ 0.04°; gripper 0.999 / 0.001 rad |
 | `moveit_cycle_test.py --cycles 10` | **PASS: 20/20** moves, planning 0.055 s mean / 0.078 s max, trajectory 2.44 s, minimum clearance to the D435 + bracket **32.5 mm** (MoveIt padding 15 mm; static: stowed 48 mm, front_pick 39 mm) |
 | lidar `ld19` | `/scan` 9.6 Hz, 450 beams, frame `laser_link`, 0.02–12 m. Nearest hit 0.04 m: the robot's own body in front of the seat (the spec expects ~246° clear, centred on the back), so mask that sector before using `/scan` for SLAM |
+
+**With the RPLIDAR C1 and camera mount v2** (Dec 24, `results/lidar_c1/`; the rows above are from before):
+
+| check | result |
+|-------|--------|
+| `check_spec_frames.py lidar:=rplidar_c1` | **32/32 PASS** |
+| `/scan` | 110° masked (robot's own body), ~250° clear, frame `laser_link` |
+| tour + `eval_map.py`, lidar SLAM (default) | **2.2 cm RMS** wall error, 0.0 % false walls, **96 %** of explored walls covered |
+| same, `slam_source:=camera` | **1.9 cm RMS**, 0.0 % false walls, 85 % covered |
+| `moveit_cycle_test.py --cycles 10` | **20/20**, minimum clearance to the D435 + bracket **21.7 mm** (was 32.5: the camera is 15 mm further forward); static front_pick 24 mm |
+| `drive_test.py` | PASS, 0.00 % / 0.00° |
 
 ![odometry, left wheel 1.5 % small](results/hw_v2/eval_odometry_hw_v2_mismatch.png)
 *Left wheel 1.5 % smaller: wheel odometry (orange) ends 51° off; the EKF with the D435i-position
@@ -296,23 +308,25 @@ ROS 2. Steps: **[`QUICKSTART_REAL_ROBOT.md`](QUICKSTART_REAL_ROBOT.md)**.
 | Gazebo RGB-D | `realsense2_camera`, `camera_name:=camera`, `camera_namespace:=''` (so the topics are `/camera/depth/…` as in sim) |
 | `gz_ros2_control` arm + controllers | **no driver yet**: `arm_stowed_state.py` publishes the stowed pose so TF is complete; the real arm moves through the LeRobot twin for now. Options: [`docs/arm_real_options.md`](docs/arm_real_options.md) |
 | `/ground_truth/odom` | (none) |
+| Gazebo lidar | `sllidar_ros2` on `/dev/rplidar`, 460800 baud; without that port the launch warns and SLAM uses the camera |
 
 Unchanged on the real robot: `robot_state_publisher` + URDF, `imu_bias_calibration`, EKF,
 `depth_floor_scan`, `slam_toolbox`, all controllers, all topic and frame names.
 
 ```bash
 ros2 launch jgb_rover_bringup bringup_real.launch.py camera:=false      # wheels + D435i IMU + EKF
-ros2 launch jgb_rover_bringup bringup_real.launch.py                    # + depth scan + SLAM
+ros2 launch jgb_rover_bringup bringup_real.launch.py                    # + depth scan + lidar + SLAM
 ```
 
 | argument | default | meaning |
 |----------|---------|---------|
 | `serial_port` | `real_hardware.yaml` | board device (`/dev/jgb_rover_mcu`, falls back to `/dev/ttyUSB0`) |
-| `camera` | `true` | D435 depth + `depth_floor_scan` + SLAM |
+| `camera` | `true` | D435 depth + `depth_floor_scan` |
+| `lidar`, `lidar_port` | `rplidar_c1`, `/dev/rplidar` | RPLIDAR C1; `none` = without |
 | `imu_source` | `d435i` | `mpu6050`: GY-521 on the ESP32 (D32/D33) via `imu_sensor_broadcaster` |
 | `d435_depth_profile`, `d435_color`, `d435_color_profile` | `640x480x15`, `false` | RealSense streams |
 | `arm` | `true` | arm in the URDF, held at `stowed` |
-| `camera_pitch`, `slow`, `slam`, `slam_scan_matching`, `aruco`, `ekf_imu_accel`, `rviz` | | as in the simulation; `slow` uses `drive.slow_limits` |
+| `camera_pitch`, `slow`, `slam`, `slam_source`, `slam_scan_matching`, `aruco`, `ekf_imu_accel`, `rviz` | | as in the simulation; `slow` uses `drive.slow_limits` |
 
 The hardware interface fails if the board does not answer within 3 s. Once running, it survives a
 board reset or a replug: the motors stop meanwhile and the wheel angles stay continuous.
@@ -326,8 +340,8 @@ From `robot_spec.yaml` (`to_measure:`; printed at every launch):
 - `drive.wheel_mass_estimate`: weigh one wheel.
 - `drive.wheel_radius`: effective rolling radius (`out_and_back.py --straight-only`); then the
   wheel separation (spin 10 turns).
-- When fitted: the lidar's scan-plane height above the seat (`lidar.models.*.scan_plane_above_seat`)
-  and the temperature sensor's position.
+- The lidar's direction (`lidar.models.rplidar_c1.yaw`): see the RPLIDAR C1 section of the quick start.
+- When fitted: the temperature sensor's position.
 - The camera pitch, if a wedge is added (`camera_pitch`). Then re-check the EKF covariances.
 
 ## Repository layout
@@ -337,7 +351,7 @@ robot_spec.yaml                 single source of truth (kit spec + repo-only key
 meshes/                         kit meshes (base_footprint unless noted)
 docs/                           hw_v2_plan.md, wiring_v2.png/.svg, arm_real_options.md
 firmware/                       protocol/, common/, esp32/ (used), teensy41/, rp2040/, pintest/, tools/ (rover_cli, fake_board), test/
-results/hw_v2, results/arm      hardware v2 evaluations; results/phase3, phase4, temperature: webcam build
+results/hw_v2, results/arm      hardware v2 evaluations; results/lidar_c1: with the C1 + camera mount v2; results/phase3, phase4, temperature: webcam build
 ros2_ws/src/
   jgb_rover_description/        urdf/ (jgb_rover, so101 macro, gazebo, ros2_control), meshes/, third_party/so101/,
                                 config/ (sim_assumptions, real_hardware), scripts/ (check_spec_frames, check_alignment, so101_urdf_to_xacro)

@@ -6,3 +6,5 @@ __pycache__/
 sim_kit_v2/
 .pytest_cache/
 .vscode/
+# Slamtec driver, cloned next to our packages (QUICKSTART_REAL_ROBOT.md)
+ros2_ws/src/sllidar_ros2/

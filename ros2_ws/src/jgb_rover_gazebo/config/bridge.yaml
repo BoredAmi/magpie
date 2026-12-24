@@ -51,9 +51,9 @@
   gz_type_name: ignition.msgs.PointCloudPacked
   direction: GZ_TO_ROS
 
-# only published with lidar:=ld19|rplidar_c1|rplidar_a1
-- ros_topic_name: /scan
-  gz_topic_name: /scan
+# only published with lidar:=ld19|rplidar_c1|rplidar_a1; scan_self_filter turns it into /scan
+- ros_topic_name: /scan_raw
+  gz_topic_name: /scan_raw
   ros_type_name: sensor_msgs/msg/LaserScan
   gz_type_name: ignition.msgs.LaserScan
   direction: GZ_TO_ROS

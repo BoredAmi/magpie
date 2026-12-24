@@ -46,7 +46,12 @@ sudo apt install python3-serial
 sudo apt install ros-humble-ros2-control ros-humble-ros2-controllers ros-humble-realsense2-camera
 # the D435i IMU is part of the drive stack (gyro for the EKF), so realsense2_camera is needed even with camera:=false
 
-# stable device name /dev/jgb_rover_mcu + serial port permission
+# RPLIDAR C1 driver (not in apt with C1 support), at the version this was built with
+git clone https://github.com/Slamtec/sllidar_ros2.git ros2_ws/src/sllidar_ros2
+git -C ros2_ws/src/sllidar_ros2 checkout 34300099fadfc772965962dec837bf436706188f
+
+# stable device names /dev/jgb_rover_mcu (ESP32) and /dev/rplidar (C1) + serial port permission
+# (installed the rule before the lidar came? copy it again: the old one gave the lidar the ESP32's name)
 sudo cp firmware/esp32/99-jgb-rover-esp32.rules /etc/udev/rules.d/
 sudo udevadm control --reload-rules && sudo udevadm trigger
 sudo usermod -aG dialout $USER     # then log out and back in
@@ -152,8 +157,8 @@ With the camera: drop `camera:=false` to also get the depth floor scan and the S
 
 ### RealSense D435
 
-The D435 hangs under the deck front on its printed bracket (2 x M3 from the deck top), level, front glass at
-the body's front edge. Plug it into a **blue USB 3 port** of the Pi. Then
+The D435 hangs under the deck front on its printed bracket (2 x M3 from the deck top), level, front glass
+15 mm in front of the body (mount v2, part 13). Plug it into a **blue USB 3 port** of the Pi. Then
 
 ```bash
 rs-enumerate-devices | head -5                      # the D435 is listed (USB 3.x)
@@ -165,7 +170,29 @@ ros2 topic hz /visual_scan                          # ~10 Hz, from depth_floor_s
 
 The depth image becomes `/visual_scan` (obstacles 3-30 cm above the floor, 0.15-2.5 m), the same topic SLAM
 uses in the simulation. The floor is visible from ~0.32 m in front of the lens. Camera pose: `camera_d435` in
-`robot_spec.yaml` (from CAD: camera_link at x 0.116, z 0.1775 m).
+`robot_spec.yaml` (from CAD: camera_link at x 0.131, z 0.1775 m).
+
+### RPLIDAR C1
+
+**Mounting.** Seat (part 10R) on the rear caster's two outer bolts, plate (part 14) on the seat, lidar on the
+plate with 4 x M2.5 from below, screw heads in the plate's recesses. **Use M2.5 x 6 mm**: 3 mm of plate + 3 mm
+of thread. The C1 allows at most 4 mm of thread; longer screws damage it.
+
+**Plug it in** with its USB adapter and check both names. They must point to different ports:
+
+```bash
+ls -l /dev/rplidar /dev/jgb_rover_mcu
+ros2 launch jgb_rover_bringup bringup_real.launch.py rviz:=true
+ros2 topic hz /scan                                 # ~10 Hz
+```
+
+**Check the direction (once).** The model assumes the lidar's cable points to the robot's **front**. Stand
+1 m behind the robot: in RViz your legs must show up behind it. If they show up in front, set
+`lidar.models.rplidar_c1.yaw: 3.14159` in `robot_spec.yaml` and rebuild. A wrong direction also makes
+`/scan` keep hits on the robot, and the map comes out wrong.
+
+The C1 cannot see forward (battery and deck legs); the camera covers the front. SLAM uses the lidar by itself
+as soon as `/dev/rplidar` exists; `slam_source:=camera` or `lidar:=none` goes back to the camera.
 
 ### SO-101 arm
 
@@ -183,6 +210,7 @@ with the bus adapter on the Pi's USB. **Don't move the arm while charging** (bus
 | upload hangs at "Connecting..." | hold BOOT until it starts; if it still fails, unplug the wire on D2 |
 | `Permission denied` on the port | `dialout` group: log out and in after `usermod` |
 | `board did not answer` / `no handshake` | another program has the port open (close `rover_cli.py monitor`), or firmware not flashed |
+| `/dev/jgb_rover_mcu` points to the lidar, or `/dev/rplidar` is missing | old udev rule: repeat the `udev` lines of step 2, then replug both |
 | IMU `0x00` in `rover_cli.py info` | expected without a GY-521 (D435i IMU used). With `imu_source:=mpu6050`: GY-521 SDA D32, SCL D33, VCC 3V3, AD0 to GND |
 | `/imu/data` silent with the D435i | `ros2 topic hz /camera/imu` (~200 Hz)? D435i on a USB 3 port, not a plain D435 (no IMU) |
 | encoder `did not count` | encoder power (3.3V + GND) and A/B wires (left RX2/TX2 = 16/17, right D18/D19) |

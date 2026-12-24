@@ -35,8 +35,8 @@ class Explorer:
         spec = load_spec()
         fp = spec['footprint']
         self.half_width = fp['overall_width_incl_wheels'] / 2 + args.margin
-        self.rear = -fp['body_length_x'] / 2 - args.margin             # base_footprint is under the axle, mid-body
-        self.front = fp['body_length_x'] / 2 + args.margin
+        self.rear = fp['rear_x'] - args.margin                         # lidar seat
+        self.front = fp['front_x'] + args.margin                       # camera glass
         self.scan_x = spec['camera_d435']['origin_in_base_footprint'][0]  # scan origin: ground under the lens
         # corners sweep this circle when turning in place
         self.turn_radius = math.hypot(self.half_width, max(self.front, -self.rear))

@@ -1,0 +1,21 @@
+# Overrides on top of slam_toolbox.yaml when SLAM uses the rear lidar (/scan) instead of the camera floor
+# scan. A ~220 deg x 12 m scan constrains the pose, so scan matching is on and Karto's own (package default)
+# search windows and penalties are used again; the tight values in slam_toolbox.yaml are for the weak camera scan.
+slam_toolbox:
+  ros__parameters:
+    scan_topic: /scan
+    use_scan_matching: true
+    min_laser_range: 0.06
+    max_laser_range: 12.0
+    scan_buffer_maximum_scan_distance: 10.0
+    link_match_minimum_response_fine: 0.1
+    loop_match_minimum_response_coarse: 0.35
+    loop_match_minimum_response_fine: 0.45
+    correlation_search_space_dimension: 0.5
+    correlation_search_space_smear_deviation: 0.1
+    distance_variance_penalty: 0.5
+    angle_variance_penalty: 1.0
+    coarse_search_angle_offset: 0.349
+    coarse_angle_resolution: 0.0349
+    minimum_angle_penalty: 0.9
+    minimum_distance_penalty: 0.5

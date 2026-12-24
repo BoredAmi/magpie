@@ -12,7 +12,7 @@
   <xacro:arg name="camera_pitch" default=""/>
   <!-- SO-101 arm on the deck (robot_spec arm_so101) -->
   <xacro:arg name="arm" default="true"/>
-  <!-- lidar seat is designed but no lidar fitted: none | ld19 | rplidar_c1 | rplidar_a1 (robot_spec.yaml lidar.models) -->
+  <!-- rear lidar: none | ld19 | rplidar_c1 (the one on the robot) | rplidar_a1 (robot_spec.yaml lidar.models) -->
   <xacro:arg name="lidar" default="none"/>
   <xacro:arg name="inject_errors" default="false"/>
   <xacro:arg name="sim_gazebo" default="true"/>
@@ -70,7 +70,7 @@
     <xacro:property name="sim_colors" value="${dict(
         body_base='0.20 0.40 0.30 1', deck='0.20 0.40 0.30 1', deck_legs='0.20 0.40 0.30 1',
         arm_adapter='0.90 0.45 0.10 1', d435_bracket='0.20 0.40 0.30 1', battery='0.15 0.15 0.15 1',
-        drive_unit_left='0.6 0.6 0.65 1', drive_unit_right='0.6 0.6 0.65 1', lidar_seat_rear='0.20 0.40 0.30 1')}"/>
+        drive_unit_left='0.6 0.6 0.65 1', drive_unit_right='0.6 0.6 0.65 1', lidar_seat_rear='0.20 0.40 0.30 1', lidar_plate_c1='0.90 0.45 0.10 1')}"/>
     <xacro:static_visual name="body_base"/>
     <xacro:static_visual name="deck"/>
     <xacro:static_visual name="deck_legs"/>
@@ -81,6 +81,14 @@
     <xacro:static_visual name="drive_unit_right"/>
     <xacro:if value="${'$(arg lidar)' != 'none'}">
       <xacro:static_visual name="lidar_seat_rear"/>
+      <xacro:property name="lid_plate" value="${spec.lidar.models['$(arg lidar)'].get('plate')}"/>
+      <xacro:if value="${lid_plate is not None}">
+        <xacro:static_visual name="${lid_plate['mesh']}"/>
+      </xacro:if>
+      <collision name="lidar_seat_collision">
+        <origin xyz="${spec.lidar.seat_collision.centre[0]} ${spec.lidar.seat_collision.centre[1]} ${spec.lidar.seat_collision.centre[2] - base_z}" rpy="0 0 0"/>
+        <geometry><box size="${spec.lidar.seat_collision.box[0]} ${spec.lidar.seat_collision.box[1]} ${spec.lidar.seat_collision.box[2]}"/></geometry>
+      </collision>
     </xacro:if>
 
     <!-- Collision primitives from collision_suggestion (box entries only; wheels below). -->
@@ -293,18 +301,18 @@
     <xacro:property name="lid" value="${spec.lidar.models[lidar_model]}"/>
     <xacro:property name="seat" value="${spec.lidar.seat}"/>
     <link name="${spec.lidar.frame}">
-      <!-- laser_link is on the scan plane; the body stands on the seat top -->
+      <!-- laser_link is on the scan plane; the body stands on the seat top (+ adapter plate) -->
       <visual name="lidar_visual">
-        <origin xyz="0 0 ${lid['height'] / 2 - lid['scan_plane_above_seat']}" rpy="0 0 0"/>
+        <origin xyz="0 0 ${lid['height'] / 2 - lid['scan_plane_above_base']}" rpy="0 0 0"/>
         <geometry><cylinder radius="${lid['size_xy'] / 2}" length="${lid['height']}"/></geometry>
         <material name="lidar_material"><color rgba="0.1 0.1 0.1 1"/></material>
       </visual>
       <collision name="lidar_collision">
-        <origin xyz="0 0 ${lid['height'] / 2 - lid['scan_plane_above_seat']}" rpy="0 0 0"/>
+        <origin xyz="0 0 ${lid['height'] / 2 - lid['scan_plane_above_base']}" rpy="0 0 0"/>
         <geometry><cylinder radius="${lid['size_xy'] / 2}" length="${lid['height']}"/></geometry>
       </collision>
       <inertial>
-        <origin xyz="0 0 ${lid['height'] / 2 - lid['scan_plane_above_seat']}" rpy="0 0 0"/>
+        <origin xyz="0 0 ${lid['height'] / 2 - lid['scan_plane_above_base']}" rpy="0 0 0"/>
         <xacro:property name="lr" value="${lid['size_xy'] / 2}"/>
         <mass value="${lid['mass']}"/>
         <inertia ixx="${lid['mass'] * (3 * lr ** 2 + lid['height'] ** 2) / 12}" ixy="0" ixz="0"
@@ -314,7 +322,7 @@
     <joint name="lidar_joint" type="fixed">
       <parent link="base_link"/>
       <child link="${spec.lidar.frame}"/>
-      <origin xyz="${seat['lidar_centre_xy'][0]} ${seat['lidar_centre_xy'][1]} ${seat['top_z'] + lid['scan_plane_above_seat'] - base_z}" rpy="0 0 0"/>
+      <origin xyz="${seat['lidar_centre_xy'][0]} ${seat['lidar_centre_xy'][1]} ${seat['top_z'] + (lid['plate']['thickness'] if 'plate' in lid else 0) + lid['scan_plane_above_base'] - base_z}" rpy="0 0 ${lid['yaw']}"/>
     </joint>
   </xacro:if>
 

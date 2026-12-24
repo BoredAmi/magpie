@@ -24,6 +24,7 @@ setup(
         'console_scripts': [
             'visual_floor_scan = jgb_rover_perception.visual_floor_scan:main',
             'depth_floor_scan = jgb_rover_perception.depth_floor_scan:main',
+            'scan_self_filter = jgb_rover_perception.scan_self_filter:main',
             'aruco_detector = jgb_rover_perception.aruco_detector:main',
         ],
     },

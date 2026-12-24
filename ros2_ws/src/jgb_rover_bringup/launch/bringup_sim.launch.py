@@ -61,6 +61,11 @@ def launch_setup(context):
         actions.append(Node(
             package='jgb_rover_perception', executable='visual_floor_scan', output='screen',
             parameters=[os.path.join(per_share, 'config', 'visual_floor_scan.yaml'), {'use_sim_time': True}]))
+    lidar = LaunchConfiguration('lidar').perform(context)
+    if lidar != 'none':
+        actions.append(Node(
+            package='jgb_rover_perception', executable='scan_self_filter', output='screen',
+            parameters=[{'use_sim_time': True, 'model': lidar}]))
     spawn = [float(LaunchConfiguration(k).perform(context)) for k in ('x', 'y', 'yaw')]
     actions.append(Node(
         package='jgb_rover_bringup', executable='path_recorder.py', output='screen',
@@ -92,10 +97,15 @@ def launch_setup(context):
     if as_bool(context, 'slam'):
         slam_params = LaunchConfiguration('slam_params_file').perform(context) or os.path.join(
             get_package_share_directory('jgb_rover_bringup'), 'config', 'slam_toolbox.yaml')
+        source = LaunchConfiguration('slam_source').perform(context)
+        use_lidar = source == 'lidar' or (source == 'auto' and lidar != 'none')
+        files = [slam_params] + ([os.path.join(get_package_share_directory('jgb_rover_bringup'), 'config',
+                                               'slam_toolbox_lidar.yaml')] if use_lidar else [])
+        matching = LaunchConfiguration('slam_scan_matching').perform(context)
         actions.append(Node(
             package='slam_toolbox', executable='async_slam_toolbox_node', name='slam_toolbox', output='screen',
-            parameters=[slam_params, {'use_sim_time': True,
-                                      'use_scan_matching': as_bool(context, 'slam_scan_matching')}]))
+            parameters=[*files, {'use_sim_time': True,
+                                 'use_scan_matching': use_lidar if matching == 'auto' else matching == 'true'}]))
     return actions
 
 
@@ -114,13 +124,15 @@ def generate_launch_description():
                               description='also fuse IMU forward acceleration in the EKF'),
         DeclareLaunchArgument('perception', default_value='depth',
                               description='depth (D435 depth -> /visual_scan) | visual (colour floor scan) | none'),
-        DeclareLaunchArgument('lidar', default_value='none', description='none | ld19 | rplidar_c1 | rplidar_a1 (robot_spec.yaml lidar.models; /scan)'),
+        DeclareLaunchArgument('lidar', default_value='rplidar_c1', description='none | ld19 | rplidar_c1 | rplidar_a1 (robot_spec.yaml lidar.models; /scan)'),
         DeclareLaunchArgument('arm', default_value='true', description='SO-101 arm + controllers'),
-        DeclareLaunchArgument('slam', default_value='true', description='slam_toolbox on /visual_scan'),
+        DeclareLaunchArgument('slam', default_value='true', description='slam_toolbox'),
+        DeclareLaunchArgument('slam_source', default_value='auto',
+                              description='auto (lidar if there is one, else camera) | lidar (/scan) | camera (/visual_scan)'),
         DeclareLaunchArgument('slam_params_file', default_value='',
                               description='slam_toolbox params; empty = jgb_rover_bringup/config/slam_toolbox.yaml'),
-        DeclareLaunchArgument('slam_scan_matching', default_value='false',
-                              description='let slam_toolbox correct the EKF pose by scan matching (see README)'),
+        DeclareLaunchArgument('slam_scan_matching', default_value='auto',
+                              description='auto: on with the lidar, off with the camera scan (see README) | true | false'),
         DeclareLaunchArgument('rviz', default_value='true', description='RViz with map, scan, paths, debug image'),
         DeclareLaunchArgument('temperature', default_value='false',
                               description='simulated MCP9808 + temperature heatmap (/temperature_map); '
