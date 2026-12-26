@@ -32,10 +32,10 @@ ERR = {v: k for k, v in MoveItErrorCodes.__dict__.items() if k.isupper() and isi
 
 
 class ArmGeometry:
-    """Arm collision-mesh vertices per link and the plain D435 + bracket box (camera_link frame)."""
+    """Arm collision-mesh vertices per link and the plain D435 + bracket boxes (camera_link frame)."""
 
-    def __init__(self):
-        self.root = ET.fromstring(expand_xacro(['arm:=true']))
+    def __init__(self, camera_pitch=''):
+        self.root = ET.fromstring(expand_xacro(['arm:=true', f'camera_pitch:={camera_pitch}']))
         self.verts = {}
         for link in self.root.findall('link'):
             name = link.get('name')
@@ -52,22 +52,22 @@ class ArmGeometry:
             if pts:
                 self.verts[name] = np.vstack(pts)
         cam = self.root.find("link[@name='camera_link']")
-        col = cam.find('collision')
-        self.box_T = origin_tf(col)
-        self.box_half = np.array([float(s) for s in col.find('geometry/box').get('size').split()]) / 2
+        # bracket box, plus the tilted camera body when camera_pitch is not 0
+        self.boxes = [(origin_tf(col), np.array([float(s) for s in col.find('geometry/box').get('size').split()]) / 2)
+                      for col in cam.findall('collision')]
 
     def clearance(self, joints):
         poses = link_poses(self.root, joints)
-        T_box = poses['camera_link'] @ self.box_T
-        inv = np.linalg.inv(T_box)
         best, where = np.inf, ''
-        for name, v in self.verts.items():
-            T = inv @ poses[name]
-            p = v @ T[:3, :3].T + T[:3, 3]
-            d = np.linalg.norm(np.maximum(np.abs(p) - self.box_half, 0.0), axis=1)
-            i = int(np.argmin(d))
-            if d[i] < best:
-                best, where = float(d[i]), name
+        for box_T, half in self.boxes:
+            inv = np.linalg.inv(poses['camera_link'] @ box_T)
+            for name, v in self.verts.items():
+                T = inv @ poses[name]
+                p = v @ T[:3, :3].T + T[:3, 3]
+                d = np.linalg.norm(np.maximum(np.abs(p) - half, 0.0), axis=1)
+                i = int(np.argmin(d))
+                if d[i] < best:
+                    best, where = float(d[i]), name
         return best, where
 
 
@@ -120,11 +120,12 @@ def main():
     ap.add_argument('--planning-time', type=float, default=5.0)
     ap.add_argument('--densify', type=int, default=10)
     ap.add_argument('--out', default='moveit_cycle.json')
+    ap.add_argument('--camera-pitch', default='', help='rad, same as the launch files; empty = robot_spec.yaml')
     args = ap.parse_args()
 
     spec = yaml.safe_load(open(os.path.join(get_package_share_directory('jgb_rover_description'), 'config',
                                             'robot_spec.yaml')))
-    geo = ArmGeometry()
+    geo = ArmGeometry(args.camera_pitch)
     for name in ('stowed', 'front_pick'):
         joints = {'arm_' + k: v for k, v in spec['arm_so101']['poses'][name].items()}
         c, link = geo.clearance(joints)

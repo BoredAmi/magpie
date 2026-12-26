@@ -14,10 +14,11 @@ electronics, firmware and ROS 2 software are all in this repository.
 | RealSense D435i (depth, colour, IMU) | working | working |
 | Wheel + gyro odometry (EKF) | working, measured | not measured yet |
 | Mapping with the RPLIDAR C1 | working, measured | next |
-| Arm motion | MoveIt 2, measured | working through LeRobot; ROS 2 driver to do |
-| Autonomous navigation (Nav2) | planned | planned |
-| Finding objects and remembering where they are | planned | planned |
-| Picking up and tidying | planned | planned |
+| Arm motion | MoveIt 2, measured | working through LeRobot; ROS 2 driver tested on simulated servos only |
+| Autonomous navigation (Nav2) | working, [measured](results/navigation/README.md) | next, after the lidar |
+| Finding objects and remembering where they are | working, [measured](results/objects/README.md) | planned |
+| Picking up small objects | working, [measured](results/pick/README.md) | planned |
+| Tidying a room into a tray | working, [first runs](results/tidy/README.md) | planned |
 | Learned grasping compared with classical grasping | | planned |
 
 **All numbers in this README come from simulation** unless a row says otherwise.
@@ -102,7 +103,7 @@ sudo apt install ros-humble-ros-gz ros-humble-gz-ros2-control ros-humble-ros2-co
   ros-humble-ros2-controllers ros-humble-robot-localization ros-humble-slam-toolbox \
   ros-humble-nav2-map-server ros-humble-teleop-twist-keyboard ros-humble-xacro \
   ros-humble-joint-state-publisher-gui ros-humble-tf2-tools ros-humble-cv-bridge \
-  ros-humble-moveit python3-opencv python3-matplotlib python3-pytest
+  ros-humble-moveit ros-humble-navigation2 ros-humble-nav2-bringup python3-opencv python3-matplotlib python3-pytest
 # real robot only:
 sudo apt install ros-humble-realsense2-camera python3-serial
 ```
@@ -173,8 +174,15 @@ Gazebo only: `ros2 launch jgb_rover_gazebo sim.launch.py`. Model with joint slid
 | `ros2 run jgb_rover_bringup waypoint_tour.py` then `eval_map.py map.yaml` | mapping tour through both rooms; map vs world SDF |
 | `ros2 run jgb_rover_bringup arm_pose_test.py` | stowed → front_pick → stowed through `arm_controller`, gripper open/close; images to `results/arm/` |
 | `ros2 run jgb_rover_moveit_config moveit_cycle_test.py --cycles 10` | MoveIt plan + execute stowed ↔ front_pick; success, planning time, clearance to the D435 bracket |
+| `ros2 run jgb_rover_navigation nav_goals_test --goals 10 --seed 1` | Nav2 goals vs ground truth: success, position error, smallest gap |
+| `ros2 run jgb_rover_objects eval_detector` / `eval_memory` | object finding and memory vs true poses ([commands](results/objects/README.md)) |
+| `ros2 run jgb_rover_manipulation reachability_study --out results/reachability` | where the arm can pick from the floor (hours of processor time) |
+| `ros2 run jgb_rover_tasks pick_test --trials 30 --seed 2` | drive up, pick, lift, judged by the simulator ([commands](results/pick/README.md)) |
+| `ros2 run jgb_rover_tasks tidy_test --objects 5 --seed 1` | the whole job: search, fetch, drop in the tray ([commands](results/tidy/README.md)) |
+| `ros2 run jgb_rover_navigation nav_safety_test` | drives around a low box only the camera sees; does not drive with the arm out |
+| `ros2 run jgb_rover_bringup camera_tilt_study.py` | what the camera sees and arm clearance at each tilt angle |
 | `ros2 run jgb_rover_bringup out_and_back.py` | **real robot**, first drive; wheel radius / separation hints |
-| `python3 -m pytest ros2_ws/src/jgb_rover_perception/test ros2_ws/src/jgb_rover_temperature/test firmware/test` | unit tests (floor scan, depth scan, temperature, firmware protocol + controller) |
+| `python3 -m pytest ros2_ws/src/jgb_rover_perception/test ros2_ws/src/jgb_rover_temperature/test ros2_ws/src/jgb_rover_navigation/test ros2_ws/src/jgb_rover_objects/test ros2_ws/src/jgb_rover_manipulation/test ros2_ws/src/jgb_rover_tasks/test firmware/test` | unit tests |
 | `colcon test --packages-select jgb_rover_hardware` | hardware interface vs a simulated board (`fake_board.py`) |
 
 Test drivers navigate on the ground truth; the estimators only see the sensors.
@@ -204,6 +212,47 @@ ros2 launch jgb_rover_moveit_config move_group.launch.py rviz:=true    # MotionP
   `gen_disabled_collisions.py`. It contains adjacent links, plus links that never move relative to
   each other. Pairs that are always in collision would be listed too; a 2000-state sample found
   none.
+
+## Navigation
+
+```bash
+ros2 launch jgb_rover_bringup bringup_sim.launch.py camera_pitch:=0.436
+ros2 launch jgb_rover_navigation navigation.launch.py        # then "2D Goal Pose" in RViz
+```
+
+- **Two obstacle layers.** The lidar beam is 0.156 m above the floor, so in one shared layer it would erase low
+  obstacles that only the camera sees. The lidar covers the sides and back, `/visual_scan` the front.
+- **Outline** built from `robot_spec.yaml` ([`footprint.py`](ros2_ws/src/jgb_rover_navigation/jgb_rover_navigation/footprint.py)).
+- **Arm gate.** `cmd_vel_gate` passes Nav2's speed commands on only while the arm is stowed. On the real robot it
+  only works with `arm_driver:=read_only` or `on`; otherwise a placeholder reports the arm as always stowed.
+- Results: [`results/navigation`](results/navigation/README.md). Camera tilt: [`results/camera_tilt`](results/camera_tilt/README.md).
+
+## Tidying up
+
+```bash
+ros2 launch jgb_rover_bringup bringup_sim.launch.py camera_pitch:=0.436
+ros2 run jgb_rover_tasks tidy_test --objects 5 --seed 1      # puts a tray and objects into the world, counts at the end
+ros2 launch jgb_rover_tidy tidy.launch.py camera_pitch:=0.436
+```
+
+```mermaid
+flowchart LR
+  cam[depth + colour] --> det[object_detector] --> mem[object_memory]
+  cam --> marker[tray marker]
+  lidar --> slam[slam_toolbox] --> nav[Nav2]
+  mem --> tree[behaviour tree, C++]
+  marker --> server[manipulation_server]
+  server -- /tray/pose --> tree
+  tree -- NavigateToPose --> nav
+  tree -- PickObject, PlaceObject --> server
+  server --> arm[arm + gripper controllers]
+  nav --> gate[cmd_vel_gate: only with the arm folded or carrying] --> base[wheels]
+```
+
+The [tree](ros2_ws/src/jgb_rover_tidy/trees/tidy.xml) delivers what is in the gripper, else fetches the next known object, else
+goes to the next search point. It checks on the costmap that the robot can stand in front of an object and drive up to it.
+Remembered objects are obstacles for Nav2 too ([`jgb_rover_costmap`](ros2_ws/src/jgb_rover_costmap/src/objects_layer.cpp), a costmap
+layer in C++): most of them are too low for the scans.
 
 ## Topics and frames
 
@@ -329,7 +378,7 @@ ROS 2. Steps: **[`QUICKSTART_REAL_ROBOT.md`](QUICKSTART_REAL_ROBOT.md)**.
 | `gz_ros2_control/GazeboSimSystem` (wheels) | `jgb_rover_hardware/JgbRoverSystem` (`sim_gazebo:=false`): wheel velocities out, encoder positions and velocities in, 100 Hz; settings in `jgb_rover_description/config/real_hardware.yaml` (ESP32, `/dev/jgb_rover_mcu` → `/dev/ttyUSB0`, 921600 baud) |
 | Gazebo IMU at the camera | D435i IMU `/camera/imu` (gyro 200 Hz, accel 250 Hz, united) → `imu_bias_calibration` |
 | Gazebo RGB-D | `realsense2_camera`, `camera_name:=camera`, `camera_namespace:=''` (so the topics are `/camera/depth/…` as in sim) |
-| `gz_ros2_control` arm + controllers | **no driver yet**: `arm_stowed_state.py` publishes the stowed pose so TF is complete; the real arm moves through the LeRobot twin for now. Options: [`docs/arm_real_options.md`](docs/arm_real_options.md) |
+| `gz_ros2_control` arm + controllers | `jgb_rover_hardware/So101System` with `arm_driver:=on`, LeRobot calibration ([why our own](docs/arm_real_options.md)); not run on the real arm yet. Default `none`: `arm_stowed_state.py` publishes the stowed pose |
 | `/ground_truth/odom` | (none) |
 | Gazebo lidar | `sllidar_ros2` on `/dev/rplidar`, 460800 baud; without that port the launch warns and SLAM uses the camera |
 
@@ -348,7 +397,8 @@ ros2 launch jgb_rover_bringup bringup_real.launch.py                    # + dept
 | `lidar`, `lidar_port` | `rplidar_c1`, `/dev/rplidar` | RPLIDAR C1; `none` = without |
 | `imu_source` | `d435i` | `mpu6050`: GY-521 on the ESP32 (D32/D33) via `imu_sensor_broadcaster` |
 | `d435_depth_profile`, `d435_color`, `d435_color_profile` | `640x480x15`, `false` | RealSense streams |
-| `arm` | `true` | arm in the URDF, held at `stowed` |
+| `arm` | `true` | arm in the URDF |
+| `arm_driver` | `none` | `read_only`: measured joints, motors untouched; `on`: holds its pose, arm + gripper controllers |
 | `camera_pitch`, `slow`, `slam`, `slam_source`, `slam_scan_matching`, `aruco`, `ekf_imu_accel`, `rviz` | | as in the simulation; `slow` uses `drive.slow_limits` |
 
 The hardware interface fails if the board does not answer within 3 s. Once running, it survives a
@@ -384,6 +434,13 @@ ros2_ws/src/
   jgb_rover_localization/       imu_bias_calibration, config/ekf.yaml
   jgb_rover_perception/         depth_floor_scan (default), visual_floor_scan, aruco_detector
   jgb_rover_temperature/        mcp9808_driver, sim_mcp9808, temperature_mapper (sensor not fitted)
+  jgb_rover_navigation/         Nav2 config + launch, footprint, cmd_vel_gate, nav_goals_test, nav_safety_test
+  jgb_rover_objects/            object_detector, object_memory, object models, dataset generator, evaluation
+  jgb_rover_manipulation/       closed-form IK for the 5-joint arm, clearance checks, reachability study
+  jgb_rover_interfaces/         actions PickObject, PlaceObject
+  jgb_rover_tasks/              pick and place (approach, grasp, grasp check, tray), manipulation_server, pick_test, tidy_test
+  jgb_rover_costmap/            C++ Nav2 costmap layer: remembered objects are obstacles
+  jgb_rover_tidy/               C++ behaviour tree for the whole job, tidy.launch.py
   jgb_rover_moveit_config/      SRDF xacro, kinematics, controllers, move_group.launch.py, gen_disabled_collisions, moveit_cycle_test
   jgb_rover_bringup/            bringup_sim / bringup_real launch, slam config, scripts (tests, evaluation, arm_pose_test, render_robot)
 ```

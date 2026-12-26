@@ -1,0 +1,5 @@
+<library path="objects_layer">
+  <class type="jgb_rover_costmap::ObjectsLayer" base_class_type="nav2_costmap_2d::Layer">
+    <description>Marks the objects of jgb_rover_objects' memory as obstacles.</description>
+  </class>
+</library>

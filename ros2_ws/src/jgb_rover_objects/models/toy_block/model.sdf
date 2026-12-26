@@ -1,0 +1,23 @@
+<?xml version="1.0"?>
+<!-- Wooden toy block, 3 cm cube, 16 g. The model origin is the centre of the object, x is its long axis.
+     spawn_objects replaces the name, the pose and the colour; the sizes are repeated in objects_core.py. -->
+<sdf version="1.8">
+  <model name="toy_block">
+    <pose>0 0 0.015 0 0 0</pose>
+    <link name="link">
+      <inertial>
+        <mass>0.016</mass>
+        <inertia><ixx>2.400e-06</ixx><iyy>2.400e-06</iyy><izz>2.400e-06</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia>
+      </inertial>
+      <collision name="collision">
+        <geometry><box><size>0.03 0.03 0.03</size></box></geometry>
+        <surface><friction><ode><mu>1.0</mu><mu2>1.0</mu2></ode></friction></surface>
+      </collision>
+      <visual name="visual">
+        <pose>0 0 0 0 0 0</pose>
+        <geometry><box><size>0.03 0.03 0.03</size></box></geometry>
+        <material><ambient>0.80 0.10 0.10 1</ambient><diffuse>0.80 0.10 0.10 1</diffuse><specular>0.05 0.05 0.05 1</specular></material>
+      </visual>
+    </link>
+  </model>
+</sdf>

@@ -1,0 +1,1452 @@
+{
+ "settings": {
+  "trials": 30,
+  "seed": 2,
+  "objects": [
+   "toy_block",
+   "marker_pen",
+   "ball"
+  ],
+  "camera_pitch": 0.436,
+  "out": "results/pick/pick_seed2.json"
+ },
+ "trials": 30,
+ "successes": 30,
+ "success_rate": 1.0,
+ "confidence_95": [
+  0.886,
+  1.0
+ ],
+ "per_object": {
+  "toy_block": [
+   10,
+   10
+  ],
+  "marker_pen": [
+   10,
+   10
+  ],
+  "ball": [
+   10,
+   10
+  ]
+ },
+ "failures": {},
+ "picker_was_right": 30,
+ "belief_error_at_grasp_mm": {
+  "median": 1.05,
+  "max": 4.6
+ },
+ "details": [
+  {
+   "trial": 0,
+   "object": "toy_block",
+   "colour": "white",
+   "distance_m": 0.554,
+   "bearing_deg": 16.2,
+   "yaw_deg": -146.9,
+   "picker": {
+    "ok": true,
+    "seen_at_m": [
+     0.534,
+     0.156
+    ],
+    "label": "compact",
+    "sightings": 33,
+    "size_mm": [
+     36.8,
+     36.8,
+     31.6
+    ],
+    "stopped_with_object_at_m": [
+     0.1912,
+     -0.0
+    ],
+    "tilt_deg": 0.0,
+    "grasp_yaw_deg": 17.6,
+    "clearance_mm": 16.9,
+    "gap_closed_mm": 30.0,
+    "gap_lifted_mm": 30.0,
+    "gap_carried_mm": 29.9
+   },
+   "success": true,
+   "truth": {
+    "object_at_m": [
+     0.1899,
+     -0.0002
+    ],
+    "belief_error_mm": 1.3,
+    "object_height_m": 0.454,
+    "from_fingertips_m": [
+     -0.015,
+     0.002,
+     0.001
+    ]
+   },
+   "picker_was_right": true
+  },
+  {
+   "trial": 1,
+   "object": "marker_pen",
+   "colour": "blue",
+   "distance_m": 0.66,
+   "bearing_deg": 11.8,
+   "yaw_deg": -112.4,
+   "picker": {
+    "ok": true,
+    "seen_at_m": [
+     0.646,
+     0.135
+    ],
+    "label": "elongated",
+    "sightings": 40,
+    "size_mm": [
+     120.5,
+     19.1,
+     19.1
+    ],
+    "stopped_with_object_at_m": [
+     0.1915,
+     -0.0
+    ],
+    "tilt_deg": 5.0,
+    "grasp_yaw_deg": 57.8,
+    "clearance_mm": 17.1,
+    "gap_closed_mm": 19.1,
+    "gap_lifted_mm": 19.1,
+    "gap_carried_mm": 19.1
+   },
+   "success": true,
+   "truth": {
+    "object_at_m": [
+     0.1926,
+     0.0
+    ],
+    "belief_error_mm": 1.1,
+    "object_height_m": 0.448,
+    "from_fingertips_m": [
+     -0.009,
+     -0.005,
+     0.002
+    ]
+   },
+   "picker_was_right": true
+  },
+  {
+   "trial": 2,
+   "object": "ball",
+   "colour": "black",
+   "distance_m": 0.546,
+   "bearing_deg": 8.1,
+   "yaw_deg": 22.4,
+   "picker": {
+    "ok": true,
+    "seen_at_m": [
+     0.542,
+     0.078
+    ],
+    "label": "compact",
+    "sightings": 31,
+    "size_mm": [
+     37.8,
+     37.8,
+     39.7
+    ],
+    "stopped_with_object_at_m": [
+     0.1912,
+     0.0
+    ],
+    "tilt_deg": -5.0,
+    "grasp_yaw_deg": -45.6,
+    "clearance_mm": 6.3,
+    "gap_closed_mm": 39.8,
+    "gap_lifted_mm": 39.8,
+    "gap_carried_mm": 39.7
+   },
+   "success": true,
+   "truth": {
+    "object_at_m": [
+     0.1912,
+     -0.0004
+    ],
+    "belief_error_mm": 0.4,
+    "object_height_m": 0.459,
+    "from_fingertips_m": [
+     -0.02,
+     -0.005,
+     0.001
+    ]
+   },
+   "picker_was_right": true
+  },
+  {
+   "trial": 3,
+   "object": "toy_block",
+   "colour": "red",
+   "distance_m": 0.503,
+   "bearing_deg": -3.5,
+   "yaw_deg": 60.9,
+   "picker": {
+    "ok": true,
+    "seen_at_m": [
+     0.504,
+     -0.03
+    ],
+    "label": "compact",
+    "sightings": 21,
+    "size_mm": [
+     39.8,
+     39.8,
+     31.7
+    ],
+    "stopped_with_object_at_m": [
+     0.1916,
+     0.0
+    ],
+    "tilt_deg": -5.0,
+    "grasp_yaw_deg": -26.7,
+    "clearance_mm": 8.1,
+    "gap_closed_mm": 30.0,
+    "gap_lifted_mm": 30.0,
+    "gap_carried_mm": 29.8
+   },
+   "success": true,
+   "truth": {
+    "object_at_m": [
+     0.1899,
+     -0.0006
+    ],
+    "belief_error_mm": 1.8,
+    "object_height_m": 0.455,
+    "from_fingertips_m": [
+     -0.015,
+     -0.0,
+     -0.001
+    ]
+   },
+   "picker_was_right": true
+  },
+  {
+   "trial": 4,
+   "object": "marker_pen",
+   "colour": "black",
+   "distance_m": 0.672,
+   "bearing_deg": 24.1,
+   "yaw_deg": 65.9,
+   "picker": {
+    "ok": true,
+    "seen_at_m": [
+     0.612,
+     0.275
+    ],
+    "label": "elongated",
+    "sightings": 42,
+    "size_mm": [
+     121.4,
+     19.1,
+     19.1
+    ],
+    "stopped_with_object_at_m": [
+     0.1914,
+     0.0
+    ],
+    "tilt_deg": 0.0,
+    "grasp_yaw_deg": 44.0,
+    "clearance_mm": 5.6,
+    "gap_closed_mm": 19.1,
+    "gap_lifted_mm": 19.1,
+    "gap_carried_mm": 19.1
+   },
+   "success": true,
+   "truth": {
+    "object_at_m": [
+     0.1931,
+     -0.0003
+    ],
+    "belief_error_mm": 1.8,
+    "object_height_m": 0.449,
+    "from_fingertips_m": [
+     -0.009,
+     -0.004,
+     0.0
+    ]
+   },
+   "picker_was_right": true
+  },
+  {
+   "trial": 5,
+   "object": "ball",
+   "colour": "green",
+   "distance_m": 0.587,
+   "bearing_deg": -16.1,
+   "yaw_deg": -55.5,
+   "picker": {
+    "ok": true,
+    "seen_at_m": [
+     0.565,
+     -0.163
+    ],
+    "label": "compact",
+    "sightings": 35,
+    "size_mm": [
+     37.7,
+     37.7,
+     39.7
+    ],
+    "stopped_with_object_at_m": [
+     0.1921,
+     0.0
+    ],
+    "tilt_deg": -5.0,
+    "grasp_yaw_deg": 44.7,
+    "clearance_mm": 7.5,
+    "gap_closed_mm": 39.8,
+    "gap_lifted_mm": 39.7,
+    "gap_carried_mm": 39.7
+   },
+   "success": true,
+   "truth": {
+    "object_at_m": [
+     0.1923,
+     -0.0006
+    ],
+    "belief_error_mm": 0.6,
+    "object_height_m": 0.46,
+    "from_fingertips_m": [
+     -0.02,
+     0.008,
+     -0.0
+    ]
+   },
+   "picker_was_right": true
+  },
+  {
+   "trial": 6,
+   "object": "toy_block",
+   "colour": "orange",
+   "distance_m": 0.762,
+   "bearing_deg": 14.2,
+   "yaw_deg": -65.5,
+   "picker": {
+    "ok": true,
+    "seen_at_m": [
+     0.74,
+     0.188
+    ],
+    "label": "compact",
+    "sightings": 48,
+    "size_mm": [
+     35.0,
+     35.0,
+     31.7
+    ],
+    "stopped_with_object_at_m": [
+     0.1923,
+     -0.0
+    ],
+    "tilt_deg": 0.0,
+    "grasp_yaw_deg": 12.3,
+    "clearance_mm": 15.8,
+    "gap_closed_mm": 30.0,
+    "gap_lifted_mm": 30.0,
+    "gap_carried_mm": 30.0
+   },
+   "success": true,
+   "truth": {
+    "object_at_m": [
+     0.1915,
+     -0.0003
+    ],
+    "belief_error_mm": 0.8,
+    "object_height_m": 0.454,
+    "from_fingertips_m": [
+     -0.015,
+     0.004,
+     0.002
+    ]
+   },
+   "picker_was_right": true
+  },
+  {
+   "trial": 7,
+   "object": "marker_pen",
+   "colour": "yellow",
+   "distance_m": 0.773,
+   "bearing_deg": -1.5,
+   "yaw_deg": 69.8,
+   "picker": {
+    "ok": true,
+    "seen_at_m": [
+     0.774,
+     -0.019
+    ],
+    "label": "elongated",
+    "sightings": 38,
+    "size_mm": [
+     119.6,
+     19.1,
+     19.1
+    ],
+    "stopped_with_object_at_m": [
+     0.1921,
+     -0.0
+    ],
+    "tilt_deg": -5.0,
+    "grasp_yaw_deg": 70.2,
+    "clearance_mm": 10.3,
+    "gap_closed_mm": 19.1,
+    "gap_lifted_mm": 19.1,
+    "gap_carried_mm": 19.1
+   },
+   "success": true,
+   "truth": {
+    "object_at_m": [
+     0.1928,
+     -0.0002
+    ],
+    "belief_error_mm": 0.7,
+    "object_height_m": 0.448,
+    "from_fingertips_m": [
+     -0.009,
+     -0.004,
+     0.002
+    ]
+   },
+   "picker_was_right": true
+  },
+  {
+   "trial": 8,
+   "object": "ball",
+   "colour": "orange",
+   "distance_m": 0.487,
+   "bearing_deg": -15.4,
+   "yaw_deg": 138.4,
+   "picker": {
+    "ok": true,
+    "seen_at_m": [
+     0.47,
+     -0.129
+    ],
+    "label": "compact",
+    "sightings": 28,
+    "size_mm": [
+     37.7,
+     37.7,
+     39.6
+    ],
+    "stopped_with_object_at_m": [
+     0.1914,
+     0.0
+    ],
+    "tilt_deg": 0.0,
+    "grasp_yaw_deg": 142.4,
+    "clearance_mm": 22.8,
+    "gap_closed_mm": 39.8,
+    "gap_lifted_mm": 39.8,
+    "gap_carried_mm": 39.8
+   },
+   "success": true,
+   "truth": {
+    "object_at_m": [
+     0.1913,
+     -0.0006
+    ],
+    "belief_error_mm": 0.6,
+    "object_height_m": 0.459,
+    "from_fingertips_m": [
+     -0.02,
+     -0.003,
+     -0.0
+    ]
+   },
+   "picker_was_right": true
+  },
+  {
+   "trial": 9,
+   "object": "toy_block",
+   "colour": "red",
+   "distance_m": 0.688,
+   "bearing_deg": 18.0,
+   "yaw_deg": 52.0,
+   "picker": {
+    "ok": true,
+    "seen_at_m": [
+     0.657,
+     0.215
+    ],
+    "label": "compact",
+    "sightings": 43,
+    "size_mm": [
+     41.5,
+     41.5,
+     31.6
+    ],
+    "stopped_with_object_at_m": [
+     0.1913,
+     0.0
+    ],
+    "tilt_deg": 5.0,
+    "grasp_yaw_deg": -54.8,
+    "clearance_mm": 22.8,
+    "gap_closed_mm": 30.0,
+    "gap_lifted_mm": 30.0,
+    "gap_carried_mm": 30.0
+   },
+   "success": true,
+   "truth": {
+    "object_at_m": [
+     0.1891,
+     -0.0005
+    ],
+    "belief_error_mm": 2.2,
+    "object_height_m": 0.454,
+    "from_fingertips_m": [
+     -0.015,
+     -0.005,
+     0.0
+    ]
+   },
+   "picker_was_right": true
+  },
+  {
+   "trial": 10,
+   "object": "marker_pen",
+   "colour": "yellow",
+   "distance_m": 0.631,
+   "bearing_deg": 4.8,
+   "yaw_deg": 130.4,
+   "picker": {
+    "ok": true,
+    "seen_at_m": [
+     0.628,
+     0.054
+    ],
+    "label": "elongated",
+    "sightings": 27,
+    "size_mm": [
+     120.1,
+     19.1,
+     19.1
+    ],
+    "stopped_with_object_at_m": [
+     0.1923,
+     -0.0
+    ],
+    "tilt_deg": 5.0,
+    "grasp_yaw_deg": -56.9,
+    "clearance_mm": 17.6,
+    "gap_closed_mm": 19.1,
+    "gap_lifted_mm": 19.1,
+    "gap_carried_mm": 19.1
+   },
+   "success": true,
+   "truth": {
+    "object_at_m": [
+     0.1935,
+     -0.001
+    ],
+    "belief_error_mm": 1.5,
+    "object_height_m": 0.449,
+    "from_fingertips_m": [
+     -0.009,
+     0.009,
+     0.002
+    ]
+   },
+   "picker_was_right": true
+  },
+  {
+   "trial": 11,
+   "object": "ball",
+   "colour": "green",
+   "distance_m": 0.603,
+   "bearing_deg": 20.2,
+   "yaw_deg": 40.9,
+   "picker": {
+    "ok": true,
+    "seen_at_m": [
+     0.568,
+     0.21
+    ],
+    "label": "compact",
+    "sightings": 36,
+    "size_mm": [
+     37.8,
+     37.8,
+     39.6
+    ],
+    "stopped_with_object_at_m": [
+     0.1918,
+     -0.0
+    ],
+    "tilt_deg": -5.0,
+    "grasp_yaw_deg": -41.1,
+    "clearance_mm": 7.6,
+    "gap_closed_mm": 39.8,
+    "gap_lifted_mm": 39.8,
+    "gap_carried_mm": 39.7
+   },
+   "success": true,
+   "truth": {
+    "object_at_m": [
+     0.1916,
+     -0.0005
+    ],
+    "belief_error_mm": 0.5,
+    "object_height_m": 0.459,
+    "from_fingertips_m": [
+     -0.02,
+     -0.006,
+     0.001
+    ]
+   },
+   "picker_was_right": true
+  },
+  {
+   "trial": 12,
+   "object": "toy_block",
+   "colour": "red",
+   "distance_m": 0.624,
+   "bearing_deg": 9.9,
+   "yaw_deg": -58.0,
+   "picker": {
+    "ok": true,
+    "seen_at_m": [
+     0.617,
+     0.109
+    ],
+    "label": "compact",
+    "sightings": 36,
+    "size_mm": [
+     38.3,
+     38.3,
+     31.6
+    ],
+    "stopped_with_object_at_m": [
+     0.1915,
+     0.0
+    ],
+    "tilt_deg": 0.0,
+    "grasp_yaw_deg": 20.2,
+    "clearance_mm": 18.1,
+    "gap_closed_mm": 30.0,
+    "gap_lifted_mm": 30.0,
+    "gap_carried_mm": 30.0
+   },
+   "success": true,
+   "truth": {
+    "object_at_m": [
+     0.1901,
+     -0.0004
+    ],
+    "belief_error_mm": 1.4,
+    "object_height_m": 0.454,
+    "from_fingertips_m": [
+     -0.015,
+     0.002,
+     0.001
+    ]
+   },
+   "picker_was_right": true
+  },
+  {
+   "trial": 13,
+   "object": "marker_pen",
+   "colour": "white",
+   "distance_m": 0.633,
+   "bearing_deg": -14.6,
+   "yaw_deg": -143.7,
+   "picker": {
+    "ok": true,
+    "seen_at_m": [
+     0.612,
+     -0.159
+    ],
+    "label": "elongated",
+    "sightings": 37,
+    "size_mm": [
+     120.6,
+     19.1,
+     19.1
+    ],
+    "stopped_with_object_at_m": [
+     0.1918,
+     0.0
+    ],
+    "tilt_deg": 5.0,
+    "grasp_yaw_deg": 53.0,
+    "clearance_mm": 16.7,
+    "gap_closed_mm": 19.1,
+    "gap_lifted_mm": 19.1,
+    "gap_carried_mm": 19.1
+   },
+   "success": true,
+   "truth": {
+    "object_at_m": [
+     0.1932,
+     -0.0001
+    ],
+    "belief_error_mm": 1.4,
+    "object_height_m": 0.449,
+    "from_fingertips_m": [
+     -0.009,
+     0.006,
+     0.001
+    ]
+   },
+   "picker_was_right": true
+  },
+  {
+   "trial": 14,
+   "object": "ball",
+   "colour": "yellow",
+   "distance_m": 0.696,
+   "bearing_deg": -2.2,
+   "yaw_deg": 143.2,
+   "picker": {
+    "ok": true,
+    "seen_at_m": [
+     0.697,
+     -0.026
+    ],
+    "label": "compact",
+    "sightings": 36,
+    "size_mm": [
+     37.9,
+     37.9,
+     39.7
+    ],
+    "stopped_with_object_at_m": [
+     0.1923,
+     -0.0
+    ],
+    "tilt_deg": -5.0,
+    "grasp_yaw_deg": -40.6,
+    "clearance_mm": 8.0,
+    "gap_closed_mm": 39.8,
+    "gap_lifted_mm": 39.8,
+    "gap_carried_mm": 39.7
+   },
+   "success": true,
+   "truth": {
+    "object_at_m": [
+     0.1922,
+     -0.0006
+    ],
+    "belief_error_mm": 0.6,
+    "object_height_m": 0.459,
+    "from_fingertips_m": [
+     -0.02,
+     -0.008,
+     -0.001
+    ]
+   },
+   "picker_was_right": true
+  },
+  {
+   "trial": 15,
+   "object": "toy_block",
+   "colour": "red",
+   "distance_m": 0.742,
+   "bearing_deg": -5.9,
+   "yaw_deg": 170.5,
+   "picker": {
+    "ok": true,
+    "seen_at_m": [
+     0.739,
+     -0.075
+    ],
+    "label": "compact",
+    "sightings": 43,
+    "size_mm": [
+     30.5,
+     30.5,
+     31.7
+    ],
+    "stopped_with_object_at_m": [
+     0.1918,
+     -0.0
+    ],
+    "tilt_deg": 0.0,
+    "grasp_yaw_deg": -2.5,
+    "clearance_mm": 13.3,
+    "gap_closed_mm": 30.0,
+    "gap_lifted_mm": 30.0,
+    "gap_carried_mm": 30.0
+   },
+   "success": true,
+   "truth": {
+    "object_at_m": [
+     0.1921,
+     -0.0009
+    ],
+    "belief_error_mm": 1.0,
+    "object_height_m": 0.454,
+    "from_fingertips_m": [
+     -0.015,
+     0.0,
+     0.001
+    ]
+   },
+   "picker_was_right": true
+  },
+  {
+   "trial": 16,
+   "object": "marker_pen",
+   "colour": "white",
+   "distance_m": 0.718,
+   "bearing_deg": -4.8,
+   "yaw_deg": -109.4,
+   "picker": {
+    "ok": true,
+    "seen_at_m": [
+     0.716,
+     -0.059
+    ],
+    "label": "elongated",
+    "sightings": 35,
+    "size_mm": [
+     119.1,
+     19.0,
+     19.0
+    ],
+    "stopped_with_object_at_m": [
+     0.1915,
+     0.0
+    ],
+    "tilt_deg": -5.0,
+    "grasp_yaw_deg": 76.9,
+    "clearance_mm": 9.4,
+    "gap_closed_mm": 19.1,
+    "gap_lifted_mm": 19.1,
+    "gap_carried_mm": 19.1
+   },
+   "success": true,
+   "truth": {
+    "object_at_m": [
+     0.192,
+     -0.0005
+    ],
+    "belief_error_mm": 0.8,
+    "object_height_m": 0.448,
+    "from_fingertips_m": [
+     -0.009,
+     -0.005,
+     0.002
+    ]
+   },
+   "picker_was_right": true
+  },
+  {
+   "trial": 17,
+   "object": "ball",
+   "colour": "orange",
+   "distance_m": 0.51,
+   "bearing_deg": -16.4,
+   "yaw_deg": 37.4,
+   "picker": {
+    "ok": true,
+    "seen_at_m": [
+     0.49,
+     -0.144
+    ],
+    "label": "compact",
+    "sightings": 30,
+    "size_mm": [
+     37.7,
+     37.7,
+     39.6
+    ],
+    "stopped_with_object_at_m": [
+     0.192,
+     0.0
+    ],
+    "tilt_deg": -5.0,
+    "grasp_yaw_deg": 51.1,
+    "clearance_mm": 5.9,
+    "gap_closed_mm": 39.7,
+    "gap_lifted_mm": 39.7,
+    "gap_carried_mm": 39.7
+   },
+   "success": true,
+   "truth": {
+    "object_at_m": [
+     0.1919,
+     -0.0007
+    ],
+    "belief_error_mm": 0.7,
+    "object_height_m": 0.459,
+    "from_fingertips_m": [
+     -0.02,
+     0.0,
+     0.001
+    ]
+   },
+   "picker_was_right": true
+  },
+  {
+   "trial": 18,
+   "object": "toy_block",
+   "colour": "blue",
+   "distance_m": 0.457,
+   "bearing_deg": 17.2,
+   "yaw_deg": -144.2,
+   "picker": {
+    "ok": true,
+    "seen_at_m": [
+     0.438,
+     0.136
+    ],
+    "label": "compact",
+    "sightings": 27,
+    "size_mm": [
+     37.3,
+     37.3,
+     31.7
+    ],
+    "stopped_with_object_at_m": [
+     0.1914,
+     -0.0
+    ],
+    "tilt_deg": 0.0,
+    "grasp_yaw_deg": 19.7,
+    "clearance_mm": 17.8,
+    "gap_closed_mm": 30.0,
+    "gap_lifted_mm": 30.0,
+    "gap_carried_mm": 29.8
+   },
+   "success": true,
+   "truth": {
+    "object_at_m": [
+     0.1899,
+     -0.0002
+    ],
+    "belief_error_mm": 1.6,
+    "object_height_m": 0.454,
+    "from_fingertips_m": [
+     -0.015,
+     0.002,
+     0.001
+    ]
+   },
+   "picker_was_right": true
+  },
+  {
+   "trial": 19,
+   "object": "marker_pen",
+   "colour": "red",
+   "distance_m": 0.608,
+   "bearing_deg": -0.6,
+   "yaw_deg": 43.3,
+   "picker": {
+    "ok": true,
+    "seen_at_m": [
+     0.607,
+     -0.006
+    ],
+    "label": "elongated",
+    "sightings": 27,
+    "size_mm": [
+     120.9,
+     19.1,
+     19.1
+    ],
+    "stopped_with_object_at_m": [
+     0.1917,
+     -0.0
+    ],
+    "tilt_deg": 0.0,
+    "grasp_yaw_deg": 45.8,
+    "clearance_mm": 5.6,
+    "gap_closed_mm": 19.1,
+    "gap_lifted_mm": 19.1,
+    "gap_carried_mm": 19.1
+   },
+   "success": true,
+   "truth": {
+    "object_at_m": [
+     0.1935,
+     -0.0002
+    ],
+    "belief_error_mm": 1.8,
+    "object_height_m": 0.449,
+    "from_fingertips_m": [
+     -0.009,
+     0.007,
+     0.0
+    ]
+   },
+   "picker_was_right": true
+  },
+  {
+   "trial": 20,
+   "object": "ball",
+   "colour": "orange",
+   "distance_m": 0.778,
+   "bearing_deg": 12.9,
+   "yaw_deg": 26.8,
+   "picker": {
+    "ok": true,
+    "seen_at_m": [
+     0.76,
+     0.175
+    ],
+    "label": "compact",
+    "sightings": 50,
+    "size_mm": [
+     37.9,
+     37.9,
+     39.7
+    ],
+    "stopped_with_object_at_m": [
+     0.1923,
+     -0.0
+    ],
+    "tilt_deg": -5.0,
+    "grasp_yaw_deg": -44.3,
+    "clearance_mm": 7.3,
+    "gap_closed_mm": 39.8,
+    "gap_lifted_mm": 39.8,
+    "gap_carried_mm": 39.7
+   },
+   "success": true,
+   "truth": {
+    "object_at_m": [
+     0.1923,
+     -0.0005
+    ],
+    "belief_error_mm": 0.5,
+    "object_height_m": 0.459,
+    "from_fingertips_m": [
+     -0.02,
+     -0.005,
+     0.001
+    ]
+   },
+   "picker_was_right": true
+  },
+  {
+   "trial": 21,
+   "object": "toy_block",
+   "colour": "yellow",
+   "distance_m": 0.666,
+   "bearing_deg": 0.3,
+   "yaw_deg": 167.3,
+   "picker": {
+    "ok": true,
+    "seen_at_m": [
+     0.668,
+     0.005
+    ],
+    "label": "compact",
+    "sightings": 31,
+    "size_mm": [
+     36.4,
+     36.4,
+     31.6
+    ],
+    "stopped_with_object_at_m": [
+     0.1921,
+     -0.0
+    ],
+    "tilt_deg": 0.0,
+    "grasp_yaw_deg": -15.1,
+    "clearance_mm": 17.4,
+    "gap_closed_mm": 30.0,
+    "gap_lifted_mm": 30.0,
+    "gap_carried_mm": 29.8
+   },
+   "success": true,
+   "truth": {
+    "object_at_m": [
+     0.1912,
+     -0.0006
+    ],
+    "belief_error_mm": 1.1,
+    "object_height_m": 0.454,
+    "from_fingertips_m": [
+     -0.015,
+     -0.0,
+     0.001
+    ]
+   },
+   "picker_was_right": true
+  },
+  {
+   "trial": 22,
+   "object": "marker_pen",
+   "colour": "yellow",
+   "distance_m": 0.691,
+   "bearing_deg": 2.8,
+   "yaw_deg": -164.9,
+   "picker": {
+    "ok": true,
+    "seen_at_m": [
+     0.688,
+     0.036
+    ],
+    "label": "elongated",
+    "sightings": 37,
+    "size_mm": [
+     116.2,
+     19.6,
+     19.6
+    ],
+    "stopped_with_object_at_m": [
+     0.1918,
+     0.0
+    ],
+    "tilt_deg": 0.0,
+    "grasp_yaw_deg": 11.0,
+    "clearance_mm": 11.2,
+    "gap_closed_mm": 19.1,
+    "gap_lifted_mm": 19.1,
+    "gap_carried_mm": 19.1
+   },
+   "success": true,
+   "truth": {
+    "object_at_m": [
+     0.1915,
+     -0.0015
+    ],
+    "belief_error_mm": 1.5,
+    "object_height_m": 0.449,
+    "from_fingertips_m": [
+     -0.009,
+     0.003,
+     0.001
+    ]
+   },
+   "picker_was_right": true
+  },
+  {
+   "trial": 23,
+   "object": "ball",
+   "colour": "blue",
+   "distance_m": 0.554,
+   "bearing_deg": 22.0,
+   "yaw_deg": 102.4,
+   "picker": {
+    "ok": true,
+    "seen_at_m": [
+     0.514,
+     0.209
+    ],
+    "label": "compact",
+    "sightings": 34,
+    "size_mm": [
+     37.6,
+     37.6,
+     39.6
+    ],
+    "stopped_with_object_at_m": [
+     0.1918,
+     -0.0
+    ],
+    "tilt_deg": -5.0,
+    "grasp_yaw_deg": -43.6,
+    "clearance_mm": 7.1,
+    "gap_closed_mm": 39.8,
+    "gap_lifted_mm": 39.8,
+    "gap_carried_mm": 39.7
+   },
+   "success": true,
+   "truth": {
+    "object_at_m": [
+     0.1919,
+     -0.0004
+    ],
+    "belief_error_mm": 0.4,
+    "object_height_m": 0.459,
+    "from_fingertips_m": [
+     -0.02,
+     -0.008,
+     -0.0
+    ]
+   },
+   "picker_was_right": true
+  },
+  {
+   "trial": 24,
+   "object": "toy_block",
+   "colour": "red",
+   "distance_m": 0.554,
+   "bearing_deg": -25.3,
+   "yaw_deg": 117.9,
+   "picker": {
+    "ok": true,
+    "seen_at_m": [
+     0.503,
+     -0.237
+    ],
+    "label": "compact",
+    "sightings": 36,
+    "size_mm": [
+     41.6,
+     41.6,
+     31.6
+    ],
+    "stopped_with_object_at_m": [
+     0.1921,
+     0.0
+    ],
+    "tilt_deg": -5.0,
+    "grasp_yaw_deg": 51.2,
+    "clearance_mm": 5.8,
+    "gap_closed_mm": 30.0,
+    "gap_lifted_mm": 30.0,
+    "gap_carried_mm": 29.9
+   },
+   "success": true,
+   "truth": {
+    "object_at_m": [
+     0.1901,
+     -0.0006
+    ],
+    "belief_error_mm": 2.1,
+    "object_height_m": 0.454,
+    "from_fingertips_m": [
+     -0.015,
+     0.0,
+     0.002
+    ]
+   },
+   "picker_was_right": true
+  },
+  {
+   "trial": 25,
+   "object": "marker_pen",
+   "colour": "red",
+   "distance_m": 0.489,
+   "bearing_deg": -22.8,
+   "yaw_deg": 173.5,
+   "picker": {
+    "ok": true,
+    "seen_at_m": [
+     0.449,
+     -0.188
+    ],
+    "label": "elongated",
+    "sightings": 31,
+    "size_mm": [
+     109.9,
+     19.6,
+     19.6
+    ],
+    "stopped_with_object_at_m": [
+     0.1917,
+     -0.0
+    ],
+    "tilt_deg": 0.0,
+    "grasp_yaw_deg": 17.9,
+    "clearance_mm": 9.9,
+    "gap_closed_mm": 19.1,
+    "gap_lifted_mm": 19.1,
+    "gap_carried_mm": 19.1
+   },
+   "success": true,
+   "truth": {
+    "object_at_m": [
+     0.188,
+     -0.0027
+    ],
+    "belief_error_mm": 4.6,
+    "object_height_m": 0.449,
+    "from_fingertips_m": [
+     -0.009,
+     -0.006,
+     0.001
+    ]
+   },
+   "picker_was_right": true
+  },
+  {
+   "trial": 26,
+   "object": "ball",
+   "colour": "green",
+   "distance_m": 0.561,
+   "bearing_deg": -23.3,
+   "yaw_deg": -39.7,
+   "picker": {
+    "ok": true,
+    "seen_at_m": [
+     0.517,
+     -0.222
+    ],
+    "label": "compact",
+    "sightings": 34,
+    "size_mm": [
+     37.8,
+     37.8,
+     39.6
+    ],
+    "stopped_with_object_at_m": [
+     0.1922,
+     -0.0
+    ],
+    "tilt_deg": -5.0,
+    "grasp_yaw_deg": 46.6,
+    "clearance_mm": 7.1,
+    "gap_closed_mm": 39.8,
+    "gap_lifted_mm": 39.8,
+    "gap_carried_mm": 39.7
+   },
+   "success": true,
+   "truth": {
+    "object_at_m": [
+     0.1921,
+     -0.0005
+    ],
+    "belief_error_mm": 0.5,
+    "object_height_m": 0.46,
+    "from_fingertips_m": [
+     -0.02,
+     0.007,
+     0.001
+    ]
+   },
+   "picker_was_right": true
+  },
+  {
+   "trial": 27,
+   "object": "toy_block",
+   "colour": "yellow",
+   "distance_m": 0.578,
+   "bearing_deg": 1.2,
+   "yaw_deg": -177.6,
+   "picker": {
+    "ok": true,
+    "seen_at_m": [
+     0.579,
+     0.013
+    ],
+    "label": "compact",
+    "sightings": 26,
+    "size_mm": [
+     30.6,
+     30.6,
+     31.7
+    ],
+    "stopped_with_object_at_m": [
+     0.1913,
+     0.0
+    ],
+    "tilt_deg": 0.0,
+    "grasp_yaw_deg": 2.5,
+    "clearance_mm": 12.3,
+    "gap_closed_mm": 30.0,
+    "gap_lifted_mm": 30.0,
+    "gap_carried_mm": 30.0
+   },
+   "success": true,
+   "truth": {
+    "object_at_m": [
+     0.1915,
+     0.0
+    ],
+    "belief_error_mm": 0.3,
+    "object_height_m": 0.454,
+    "from_fingertips_m": [
+     -0.015,
+     -0.0,
+     0.001
+    ]
+   },
+   "picker_was_right": true
+  },
+  {
+   "trial": 28,
+   "object": "marker_pen",
+   "colour": "black",
+   "distance_m": 0.523,
+   "bearing_deg": -3.1,
+   "yaw_deg": -71.2,
+   "picker": {
+    "ok": true,
+    "seen_at_m": [
+     0.523,
+     -0.027
+    ],
+    "label": "elongated",
+    "sightings": 22,
+    "size_mm": [
+     119.3,
+     19.2,
+     19.2
+    ],
+    "stopped_with_object_at_m": [
+     0.1917,
+     -0.0
+    ],
+    "tilt_deg": -5.0,
+    "grasp_yaw_deg": -68.7,
+    "clearance_mm": 9.6,
+    "gap_closed_mm": 19.1,
+    "gap_lifted_mm": 19.1,
+    "gap_carried_mm": 19.1
+   },
+   "success": true,
+   "truth": {
+    "object_at_m": [
+     0.1924,
+     -0.001
+    ],
+    "belief_error_mm": 1.2,
+    "object_height_m": 0.449,
+    "from_fingertips_m": [
+     -0.009,
+     0.003,
+     0.002
+    ]
+   },
+   "picker_was_right": true
+  },
+  {
+   "trial": 29,
+   "object": "ball",
+   "colour": "blue",
+   "distance_m": 0.665,
+   "bearing_deg": -11.1,
+   "yaw_deg": 147.5,
+   "picker": {
+    "ok": true,
+    "seen_at_m": [
+     0.654,
+     -0.127
+    ],
+    "label": "compact",
+    "sightings": 39,
+    "size_mm": [
+     38.1,
+     38.1,
+     39.7
+    ],
+    "stopped_with_object_at_m": [
+     0.1913,
+     0.0
+    ],
+    "tilt_deg": -5.0,
+    "grasp_yaw_deg": 48.9,
+    "clearance_mm": 5.9,
+    "gap_closed_mm": 39.7,
+    "gap_lifted_mm": 39.7,
+    "gap_carried_mm": 39.7
+   },
+   "success": true,
+   "truth": {
+    "object_at_m": [
+     0.191,
+     -0.0006
+    ],
+    "belief_error_mm": 0.6,
+    "object_height_m": 0.459,
+    "from_fingertips_m": [
+     -0.02,
+     0.002,
+     0.001
+    ]
+   },
+   "picker_was_right": true
+  }
+ ]
+}

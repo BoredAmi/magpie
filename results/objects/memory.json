@@ -1,0 +1,172 @@
+{
+ "settings": {
+  "world": "apartment",
+  "seed": 200,
+  "objects": 9,
+  "near": 3,
+  "reach": 1.5,
+  "min_views": 4,
+  "gate": 0.1
+ },
+ "objects": 12,
+ "findable": 10,
+ "recall_findable": 1.0,
+ "precision": 1.0,
+ "position_error_mm": {
+  "median": 10.0,
+  "max": 38.4
+ },
+ "after_tour": {
+  "matched": [
+   {
+    "id": "1",
+    "object": "obj_11_marker_pen_yellow",
+    "views": 49,
+    "label": "elongated",
+    "error_m": 0.0091,
+    "offset_m": [
+     -0.0042,
+     0.008
+    ],
+    "yaw_error_deg": 1.0
+   },
+   {
+    "id": "2",
+    "object": "obj_10_toy_block_green",
+    "views": 46,
+    "label": "compact",
+    "error_m": 0.0094,
+    "offset_m": [
+     -0.0045,
+     0.0083
+    ],
+    "yaw_error_deg": 12.7
+   },
+   {
+    "id": "3",
+    "object": "obj_4_toy_block_green",
+    "views": 43,
+    "label": "compact",
+    "error_m": 0.0089,
+    "offset_m": [
+     -0.004,
+     -0.008
+    ],
+    "yaw_error_deg": 4.8
+   },
+   {
+    "id": "4",
+    "object": "obj_12_ball_green",
+    "views": 28,
+    "label": "compact",
+    "error_m": 0.0089,
+    "offset_m": [
+     0.0006,
+     -0.0089
+    ],
+    "yaw_error_deg": null
+   },
+   {
+    "id": "5",
+    "object": "obj_3_ball_green",
+    "views": 12,
+    "label": "compact",
+    "error_m": 0.01,
+    "offset_m": [
+     0.0051,
+     -0.0086
+    ],
+    "yaw_error_deg": null
+   },
+   {
+    "id": "7",
+    "object": "obj_8_marker_pen_yellow",
+    "views": 12,
+    "label": "elongated",
+    "error_m": 0.0096,
+    "offset_m": [
+     0.0074,
+     -0.0061
+    ],
+    "yaw_error_deg": 1.1
+   },
+   {
+    "id": "8",
+    "object": "obj_9_ball_orange",
+    "views": 13,
+    "label": "compact",
+    "error_m": 0.013,
+    "offset_m": [
+     -0.0076,
+     0.0106
+    ],
+    "yaw_error_deg": null
+   },
+   {
+    "id": "9",
+    "object": "obj_6_ball_yellow",
+    "views": 11,
+    "label": "compact",
+    "error_m": 0.017,
+    "offset_m": [
+     -0.0076,
+     0.0152
+    ],
+    "yaw_error_deg": null
+   },
+   {
+    "id": "10",
+    "object": "obj_2_marker_pen_yellow",
+    "views": 21,
+    "label": "elongated",
+    "error_m": 0.02,
+    "offset_m": [
+     -0.0186,
+     0.0072
+    ],
+    "yaw_error_deg": 1.7
+   },
+   {
+    "id": "13",
+    "object": "obj_1_toy_block_red",
+    "views": 0,
+    "label": "compact",
+    "error_m": 0.0101,
+    "offset_m": [
+     0.0098,
+     -0.0025
+    ],
+    "yaw_error_deg": 9.0
+   },
+   {
+    "id": "14",
+    "object": "obj_5_marker_pen_red",
+    "views": 10,
+    "label": "elongated",
+    "error_m": 0.0384,
+    "offset_m": [
+     0.0067,
+     0.0378
+    ],
+    "yaw_error_deg": 2.9
+   }
+  ],
+  "not_remembered": [
+   {
+    "object": "obj_7_toy_block_blue",
+    "views": 0
+   }
+  ],
+  "false": []
+ },
+ "removal": {
+  "taken_away": [
+   "obj_11_marker_pen_yellow",
+   "obj_10_toy_block_green"
+  ],
+  "remembered_before": 11,
+  "remembered_after": 9,
+  "still_remembered_although_gone": 0,
+  "wrongly_forgotten": []
+ }
+}

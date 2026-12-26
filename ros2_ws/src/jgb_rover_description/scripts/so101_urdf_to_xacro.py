@@ -3,7 +3,9 @@
 
 The macro  <xacro:so101 prefix="arm_" parent="base_link"> <origin .../> </xacro:so101>
 prefixes every link and joint name, points the meshes at third_party/so101/assets and drops the
-ROS 1 <transmission> blocks. Joint limits, masses, inertias and the (mesh) collisions are kept as they are.
+ROS 1 <transmission> blocks. Joint limits, masses, inertias and the (mesh) collisions are kept as they are;
+simple_gripper:=true swaps the finger meshes for the boxes of so101_simple_gripper.xacro and limits the
+gripper's torque (simulator).
 Re-run after updating the vendored URDF:
     python3 scripts/so101_urdf_to_xacro.py
 """
@@ -14,6 +16,7 @@ PKG = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(PKG, 'third_party', 'so101', 'so101_new_calib.urdf')
 OUT = os.path.join(PKG, 'urdf', 'so101.xacro')
 XACRO_NS = 'http://www.ros.org/wiki/xacro'
+BOXES = {'gripper_link': 'so101_gripper_boxes', 'moving_jaw_so101_v1_link': 'so101_jaw_boxes'}
 
 
 def main():
@@ -22,7 +25,7 @@ def main():
     robot = ET.Element('robot')
     for mat in src.findall('material'):               # global material definitions (colours)
         robot.append(mat)
-    macro = ET.SubElement(robot, f'{{{XACRO_NS}}}macro', {'name': 'so101', 'params': 'prefix parent *origin'})
+    macro = ET.SubElement(robot, f'{{{XACRO_NS}}}macro', {'name': 'so101', 'params': 'prefix parent simple_gripper:=false *origin'})
     root_links = {l.get('name') for l in src.findall('link')} - {j.find('child').get('link') for j in src.findall('joint')}
     assert len(root_links) == 1, root_links
     root = root_links.pop()
@@ -33,6 +36,17 @@ def main():
     for el in src:
         if el.tag not in ('link', 'joint'):
             continue                                  # transmissions (ROS 1), comments
+        if el.tag == 'link' and el.get('name') in BOXES:
+            meshes = ET.Element(f'{{{XACRO_NS}}}unless', {'value': '${simple_gripper}'})
+            for col in el.findall('collision'):
+                el.remove(col)
+                meshes.append(col)
+            el.append(meshes)
+            ET.SubElement(ET.SubElement(el, f'{{{XACRO_NS}}}if', {'value': '${simple_gripper}'}),
+                          f'{{{XACRO_NS}}}{BOXES[el.get("name")]}')
+        if el.tag == 'joint' and el.get('name') == 'gripper':
+            limit = el.find('limit')
+            limit.set('effort', '${so101_sim_gripper_effort if simple_gripper else %s}' % limit.get('effort'))
         el.set('name', '${prefix}' + el.get('name'))
         for tag in ('parent', 'child'):
             ref = el.find(tag)

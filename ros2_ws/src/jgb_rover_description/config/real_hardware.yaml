@@ -14,6 +14,14 @@ mcu:
   handshake_timeout_s: 3.0          # at startup: wait this long for the board to answer
   cmd_timeout_ms: 250               # the board stops the motors when no command came for this long
 
+# SO-101 arm on its USB bus adapter (jgb_rover_hardware/So101System), used with bringup_real arm_driver:=read_only | on
+arm:
+  serial_port: /dev/ttyACM0
+  baud_rate: 1000000
+  calibration: ~/.cache/huggingface/lerobot/calibration/robots/so_follower/club_arm.json   # written by lerobot-calibrate
+  torque_limit: 1000                # 0.1 % of the servo's maximum
+  gripper_torque_limit: 500         # as LeRobot: the gripper can stall on an object
+
 # Per-wheel speed controller on the board: duty = kff * target + deadband + kp * err + ki * integral(err).
 # Starting values for a JGB37-520 at 12 V; tune with `rover_cli.py step` (firmware/teensy41/README.md).
 wheel_controller:

@@ -8,7 +8,7 @@
   <material name="sts3215">
     <color rgba="0.1 0.1 0.1 1.0" />
   </material>
-  <xacro:macro name="so101" params="prefix parent *origin">
+  <xacro:macro name="so101" params="prefix parent simple_gripper:=false *origin">
     <joint name="${prefix}mount_joint" type="fixed">
       <xacro:insert_block name="origin" />
       <parent link="${parent}" />
@@ -244,12 +244,6 @@
         </geometry>
         <material name="sts3215" />
       </visual>
-      <collision>
-        <origin xyz="0.0077 0.0001 -0.0234" rpy="-1.5708 -5.19179e-17 -1.66533e-16" />
-        <geometry>
-          <mesh filename="${so101_mesh_dir}/sts3215_03a_v1.stl" />
-        </geometry>
-      </collision>
       <visual>
         <origin xyz="8.32667e-17 -0.000218214 0.000949706" rpy="-3.14159 -5.55112e-17 0" />
         <geometry>
@@ -257,12 +251,23 @@
         </geometry>
         <material name="3d_printed" />
       </visual>
-      <collision>
-        <origin xyz="8.32667e-17 -0.000218214 0.000949706" rpy="-3.14159 -5.55112e-17 0" />
-        <geometry>
-          <mesh filename="${so101_mesh_dir}/wrist_roll_follower_so101_v1.stl" />
-        </geometry>
-      </collision>
+      <xacro:unless value="${simple_gripper}">
+        <collision>
+          <origin xyz="0.0077 0.0001 -0.0234" rpy="-1.5708 -5.19179e-17 -1.66533e-16" />
+          <geometry>
+            <mesh filename="${so101_mesh_dir}/sts3215_03a_v1.stl" />
+          </geometry>
+        </collision>
+        <collision>
+          <origin xyz="8.32667e-17 -0.000218214 0.000949706" rpy="-3.14159 -5.55112e-17 0" />
+          <geometry>
+            <mesh filename="${so101_mesh_dir}/wrist_roll_follower_so101_v1.stl" />
+          </geometry>
+        </collision>
+      </xacro:unless>
+      <xacro:if value="${simple_gripper}">
+        <xacro:so101_gripper_boxes />
+      </xacro:if>
     </link>
     <link name="${prefix}gripper_frame_link">
       <origin xyz="0 0 0" rpy="0 -0 0" />
@@ -291,19 +296,24 @@
         </geometry>
         <material name="3d_printed" />
       </visual>
-      <collision>
-        <origin xyz="-5.55112e-17 -5.55112e-17 0.0189" rpy="9.53145e-17 6.93889e-18 1.24077e-24" />
-        <geometry>
-          <mesh filename="${so101_mesh_dir}/moving_jaw_so101_v1.stl" />
-        </geometry>
-      </collision>
+      <xacro:unless value="${simple_gripper}">
+        <collision>
+          <origin xyz="-5.55112e-17 -5.55112e-17 0.0189" rpy="9.53145e-17 6.93889e-18 1.24077e-24" />
+          <geometry>
+            <mesh filename="${so101_mesh_dir}/moving_jaw_so101_v1.stl" />
+          </geometry>
+        </collision>
+      </xacro:unless>
+      <xacro:if value="${simple_gripper}">
+        <xacro:so101_jaw_boxes />
+      </xacro:if>
     </link>
     <joint name="${prefix}gripper" type="revolute">
       <origin xyz="0.0202 0.0188 -0.0234" rpy="1.5708 -5.24284e-08 -1.41553e-15" />
       <parent link="${prefix}gripper_link" />
       <child link="${prefix}moving_jaw_so101_v1_link" />
       <axis xyz="0 0 1" />
-      <limit effort="10" velocity="10" lower="-0.174533" upper="1.74533" />
+      <limit effort="${so101_sim_gripper_effort if simple_gripper else 10}" velocity="10" lower="-0.174533" upper="1.74533" />
     </joint>
     <joint name="${prefix}wrist_roll" type="revolute">
       <origin xyz="5.55112e-17 -0.0611 0.0181" rpy="1.5708 0.0486795 3.14159" />

@@ -1,0 +1,8 @@
+# Drive up to the object near `expected`, pick it up and end in the carrying pose.
+geometry_msgs/PointStamped expected
+---
+bool success
+bool holding          # something is in the gripper at the end
+string failed_at      # stage: look, approach, plan, reach, descend, grasp, carry, ...
+string message        # json with the measurements
+---

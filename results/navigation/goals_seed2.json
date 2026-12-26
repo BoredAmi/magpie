@@ -1,0 +1,154 @@
+{
+ "world": "apartment",
+ "seed": 2,
+ "goals": 10,
+ "reached_without_contact": 10,
+ "contacts": 0,
+ "position_error_m": {
+  "mean": 0.037743389329322266,
+  "max": 0.06349920651435771
+ },
+ "min_gap_m": 0.20096899020886183,
+ "rows": [
+  {
+   "goal": [
+    3.477,
+    -0.54,
+    0.989
+   ],
+   "status": "SUCCEEDED",
+   "recoveries": 6,
+   "position_error_m": 0.004464635299648133,
+   "heading_error_deg": 1.742334667978331,
+   "time_s": 31.678,
+   "path_m": 3.861801756650661,
+   "min_gap_m": 0.20096899020886183
+  },
+  {
+   "goal": [
+    -0.417,
+    0.586,
+    2.937
+   ],
+   "status": "SUCCEEDED",
+   "recoveries": 0,
+   "position_error_m": 0.037867227590632616,
+   "heading_error_deg": 2.667758444150291,
+   "time_s": 20.924000000000007,
+   "path_m": 4.374878020315671,
+   "min_gap_m": 0.22561719187434798
+  },
+  {
+   "goal": [
+    -0.585,
+    -1.376,
+    -0.968
+   ],
+   "status": "SUCCEEDED",
+   "recoveries": 0,
+   "position_error_m": 0.04362912470862222,
+   "heading_error_deg": 0.7206712082069988,
+   "time_s": 13.100000000000001,
+   "path_m": 1.923979468577778,
+   "min_gap_m": 0.5141325954535909
+  },
+  {
+   "goal": [
+    2.291,
+    -0.128,
+    1.217
+   ],
+   "status": "SUCCEEDED",
+   "recoveries": 0,
+   "position_error_m": 0.056534270697826475,
+   "heading_error_deg": 1.215234872332283,
+   "time_s": 16.695999999999998,
+   "path_m": 3.063293553097778,
+   "min_gap_m": 0.4802269914344194
+  },
+  {
+   "goal": [
+    3.546,
+    -0.715,
+    2.416
+   ],
+   "status": "SUCCEEDED",
+   "recoveries": 0,
+   "position_error_m": 0.010079828447813115,
+   "heading_error_deg": 0.08619680787131234,
+   "time_s": 13.433999999999997,
+   "path_m": 1.8655027248104852,
+   "min_gap_m": 0.28325648507581813
+  },
+  {
+   "goal": [
+    1.886,
+    0.636,
+    -0.587
+   ],
+   "status": "SUCCEEDED",
+   "recoveries": 0,
+   "position_error_m": 0.05086811859506636,
+   "heading_error_deg": 0.5033414013995681,
+   "time_s": 16.02300000000001,
+   "path_m": 2.2867067209167287,
+   "min_gap_m": 0.2611995375515137
+  },
+  {
+   "goal": [
+    0.505,
+    1.593,
+    -0.388
+   ],
+   "status": "SUCCEEDED",
+   "recoveries": 0,
+   "position_error_m": 0.04407672287971206,
+   "heading_error_deg": 0.49744566526998907,
+   "time_s": 16.039,
+   "path_m": 1.707884795398934,
+   "min_gap_m": 0.408671345179616
+  },
+  {
+   "goal": [
+    1.04,
+    -0.708,
+    0.143
+   ],
+   "status": "SUCCEEDED",
+   "recoveries": 0,
+   "position_error_m": 0.047925119834141786,
+   "heading_error_deg": 0.6896592347082889,
+   "time_s": 14.25,
+   "path_m": 2.2965908817760243,
+   "min_gap_m": 0.4794881284410602
+  },
+  {
+   "goal": [
+    3.541,
+    -1.107,
+    1.269
+   ],
+   "status": "SUCCEEDED",
+   "recoveries": 0,
+   "position_error_m": 0.018489638725402283,
+   "heading_error_deg": 0.6452492457410542,
+   "time_s": 20.271000000000015,
+   "path_m": 3.575575957557465,
+   "min_gap_m": 0.22922752855750292
+  },
+  {
+   "goal": [
+    2.558,
+    0.405,
+    1.671
+   ],
+   "status": "SUCCEEDED",
+   "recoveries": 0,
+   "position_error_m": 0.06349920651435771,
+   "heading_error_deg": 0.26173333130186194,
+   "time_s": 10.677999999999997,
+   "path_m": 2.0330206514245983,
+   "min_gap_m": 0.22996016109676023
+  }
+ ]
+}

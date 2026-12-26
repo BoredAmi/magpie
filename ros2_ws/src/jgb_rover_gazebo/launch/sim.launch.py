@@ -35,7 +35,7 @@ def launch_setup(context):
 
     xacro_file = os.path.join(desc_share, 'urdf', 'jgb_rover.urdf.xacro')
     robot_description = ParameterValue(Command(
-        ['xacro ', xacro_file,
+        ['xacro ', xacro_file, ' simple_gripper:=true',
          ' camera_pitch:=', LaunchConfiguration('camera_pitch'),
          ' inject_errors:=', LaunchConfiguration('inject_errors'),
          ' arm:=', LaunchConfiguration('arm'),

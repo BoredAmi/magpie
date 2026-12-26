@@ -16,6 +16,8 @@
   <xacro:arg name="lidar" default="none"/>
   <xacro:arg name="inject_errors" default="false"/>
   <xacro:arg name="sim_gazebo" default="true"/>
+  <!-- simulator only: box fingers instead of the finger meshes, see urdf/so101_simple_gripper.xacro -->
+  <xacro:arg name="simple_gripper" default="false"/>
   <!-- MoveIt only: inflate the D435 + bracket collision box by arm_so101.planning.camera_box_padding -->
   <xacro:arg name="planning_padding" default="false"/>
   <!-- rendered controllers yaml (see jgb_rover_control.spec_params); empty = no gz ros2_control plugin -->
@@ -23,6 +25,8 @@
   <xacro:arg name="hardware_plugin" default="jgb_rover_hardware/JgbRoverSystem"/>
   <!-- real robot: MCU board (ESP32 DevKit) serial port; empty = config/real_hardware.yaml mcu.serial_port -->
   <xacro:arg name="serial_port" default=""/>
+  <!-- real arm: yaml written by bringup_real.launch.py (jgb_rover_bringup.so101_params); empty = no arm driver -->
+  <xacro:arg name="arm_hardware_file" default=""/>
 
   <!-- ===================== data ===================== -->
   <xacro:property name="pkg" value="$(find jgb_rover_description)"/>
@@ -211,8 +215,9 @@
 
   <!-- ===================== camera (RealSense D435) ===================== -->
   <!-- camera_link: realsense2_camera convention (x forward, at the depth imager), pitched down by
-       camera_pitch (positive pitch about +Y tilts +X down, REP-103). d435_body.stl and the collision box
-       are in base_footprint coordinates; T_cb maps them into camera_link (they tilt with the camera). -->
+       camera_pitch (positive pitch about +Y tilts +X down, REP-103). The camera body tilts with camera_link; the
+       bracket does not. The d435_and_bracket box (level, from the spec) stays in base_footprint coordinates
+       through in_camera_link; with a tilt, a second box covers the tilted camera body. -->
   <xacro:property name="cp_c" value="${cos(camera_pitch)}"/>
   <xacro:property name="cp_s" value="${sin(camera_pitch)}"/>
   <xacro:macro name="in_camera_link" params="p">
@@ -223,7 +228,7 @@
   <xacro:property name="cam_box" value="${[e for e in spec.collision_suggestion if e['name'] == camera_collision][0]}"/>
   <link name="${cam_spec.frame}">
     <visual name="d435_body_visual">
-      <xacro:in_camera_link p="${[0, 0, 0]}"/>
+      <origin xyz="${-cam_xyz[0]} ${-cam_xyz[1]} ${-cam_xyz[2]}" rpy="0 0 0"/>
       <geometry><mesh filename="${mesh_dir}/d435_body.stl"/></geometry>
       <material name="d435_material"><color rgba="0.1 0.1 0.12 1"/></material>
     </visual>
@@ -232,6 +237,13 @@
       <xacro:property name="cam_pad" value="${2 * spec.arm_so101.planning.camera_box_padding if '$(arg planning_padding)' == 'true' else 0.0}"/>
       <geometry><box size="${cam_box['box'][0] + cam_pad} ${cam_box['box'][1] + cam_pad} ${cam_box['box'][2] + cam_pad}"/></geometry>
     </collision>
+    <xacro:if value="${camera_pitch != 0}">
+      <xacro:property name="cam_body" value="${cam_spec.body}"/>
+      <collision name="d435_body_tilted_collision">
+        <origin xyz="${cam_body['centre_in_camera_link'][0]} ${cam_body['centre_in_camera_link'][1]} ${cam_body['centre_in_camera_link'][2]}" rpy="0 0 0"/>
+        <geometry><box size="${cam_body['size'][0] + cam_pad} ${cam_body['size'][1] + cam_pad} ${cam_body['size'][2] + cam_pad}"/></geometry>
+      </collision>
+    </xacro:if>
   </link>
   <joint name="camera_joint" type="fixed">
     <parent link="base_link"/>
@@ -279,10 +291,11 @@
   <xacro:property name="arm_on" value="${'$(arg arm)'.lower() in ('true', '1')}"/>
   <xacro:property name="arm_prefix" value="arm_"/>
   <xacro:if value="${arm_on}">
+    <xacro:include filename="$(find jgb_rover_description)/urdf/so101_simple_gripper.xacro"/>
     <xacro:include filename="$(find jgb_rover_description)/urdf/so101.xacro"/>
     <xacro:property name="arm_xyz" value="${arm_spec.base_link_in_base_footprint['xyz']}"/>
     <xacro:property name="arm_rpy" value="${arm_spec.base_link_in_base_footprint['rpy']}"/>
-    <xacro:so101 prefix="${arm_prefix}" parent="base_link">
+    <xacro:so101 prefix="${arm_prefix}" parent="base_link" simple_gripper="$(arg simple_gripper)">
       <origin xyz="${arm_xyz[0]} ${arm_xyz[1]} ${arm_xyz[2] - base_z}" rpy="${arm_rpy[0]} ${arm_rpy[1]} ${arm_rpy[2]}"/>
     </xacro:so101>
   </xacro:if>

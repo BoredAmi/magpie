@@ -194,11 +194,81 @@ ros2 topic hz /scan                                 # ~10 Hz
 The C1 cannot see forward (battery and deck legs); the camera covers the front. SLAM uses the lidar by itself
 as soon as `/dev/rplidar` exists; `slam_source:=camera` or `lidar:=none` goes back to the camera.
 
+### Navigation (Nav2)
+
+Only after the lidar direction check above and a good-looking map in RViz. Clear the floor, **check by eye that the
+arm is folded** (without `arm_driver:=on` or `read_only` the software cannot tell), and stay next to the power switch.
+
+```bash
+ros2 launch jgb_rover_bringup bringup_real.launch.py rviz:=true slow:=true
+ros2 launch jgb_rover_navigation navigation.launch.py use_sim_time:=false max_speed:=0.10
+```
+
+In RViz use "2D Goal Pose" and start with a goal 0.5 m straight ahead. Ctrl-C in the second terminal stops the
+driving: the base stops by itself when commands end. Raise `max_speed` (0.25 at most) once it behaves.
+
 ### SO-101 arm
 
-No ROS driver for the arm yet: the launch publishes its joints at the stowed pose so TF and RViz show it
-(`arm:=false` leaves it out). To move the real arm now, use the LeRobot twin in a separate LeRobot project
-with the bus adapter on the Pi's USB. **Don't move the arm while charging** (bus voltage).
+By default the launch publishes the arm's joints at the stowed pose (`arm_driver:=none`). The ROS driver has so far
+only run against simulated servos, so do these steps in order. Close LeRobot first: only one program can use the bus.
+**Don't use the arm while the battery is charging** (bus voltage).
+
+**1. Read only.** The motors stay untouched; move the arm by hand and compare it with RViz.
+
+```bash
+ros2 launch jgb_rover_bringup bringup_real.launch.py camera:=false imu_source:=mpu6050 lidar:=none slam:=false \
+    arm_driver:=read_only rviz:=true
+```
+
+Every joint must turn the same way and by the same angle as in RViz, and the folded arm must look like `stowed`. If the
+launch says the calibration differs, connect once with LeRobot, or recalibrate. Do not go on until this matches.
+
+**2. Hold.** Wheels off the ground, hand on the arm's power switch, nobody in reach. Fold the arm, then use
+`arm_driver:=on`. The arm must stiffen **without moving**.
+
+**3. First move.** A small one, 0.2 rad (11 deg) of the base joint:
+
+```bash
+ros2 action send_goal /arm_controller/follow_joint_trajectory control_msgs/action/FollowJointTrajectory \
+  "{trajectory: {joint_names: [arm_shoulder_pan], points: [{positions: [0.2], time_from_start: {sec: 3}}]}}"
+```
+
+After Ctrl-C the arm goes limp only if it is close to `stowed`. Anywhere else it **keeps holding**, so it does not fall:
+support it and cut its power.
+
+### Finding objects and tidying up
+
+**Not tried on the real robot yet.** Do it in this order, and go on only when a step works. Needs the camera tilted 25° down
+(`camera_pitch:=0.436`), the lidar, navigation, and the three arm steps above.
+
+**1. Only look.** Put a block, a pen or a small ball 0.5-1.5 m in front of the robot, on a floor with some free space around.
+
+```bash
+ros2 launch jgb_rover_bringup bringup_real.launch.py camera_pitch:=0.436 d435_color:=true rviz:=true
+ros2 launch jgb_rover_objects objects.launch.py use_sim_time:=false \
+    depth_topic:=/camera/aligned_depth_to_color/image_raw camera_info_topic:=/camera/color/camera_info
+```
+
+Add `/objects/markers` in RViz and compare the positions with a tape measure. They should agree within 1-2 cm.
+
+**2. Measure how far the arm sags.** The planned fingertips pass only 3 mm above the floor, so do not start a pick before
+that is known. Command a pose with the fingertips 5 cm above the floor and measure the real height.
+
+**3. One pick.** Start the bringup of step 1 again, now with `arm_driver:=on`, and keep the detector running. Hand on the arm's power switch, one object, nothing else within a metre in front of the robot (this
+last part of the way is driven without looking at the scans):
+
+```bash
+ros2 run jgb_rover_tasks pick_object --real --camera-pitch 0.436
+```
+
+**4. Everything.** The tray is a box, 17 cm deep, 20 cm wide and 11 cm high, with ArUco marker 10 (DICT_4X4_50, 8 cm)
+low on the middle of a wide wall. Replace the search points in `jgb_rover_tidy/config/tidy.yaml`: those in the file belong to
+the simulated apartment.
+
+```bash
+ros2 launch jgb_rover_tidy tidy.launch.py use_sim_time:=false camera_pitch:=0.436 \
+    depth_topic:=/camera/aligned_depth_to_color/image_raw camera_info_topic:=/camera/color/camera_info
+```
 
 ---
 

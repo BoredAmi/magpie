@@ -1,6 +1,6 @@
 """Bringup for the REAL arm_rover: ESP32 DevKit board (wheels, optional MPU6050) over USB-UART at 921600 baud through ros2_control,
 IMU bias calibration, EKF, and optionally the RealSense D435 (under the deck front), the depth floor
-scan, the RPLIDAR C1 (rear seat) and slam_toolbox. The SO-101 has no ROS driver yet: its joints are published at the stowed pose.
+scan, the RPLIDAR C1 (rear seat) and slam_toolbox. The SO-101 is off by default (arm_driver:=none, joints published at the stowed pose).
 The same nodes and topics as bringup_sim.launch.py, with wall-clock time. No temperature sensor (not fitted for now).
 
   ros2 launch jgb_rover_bringup bringup_real.launch.py                      # everything
@@ -8,13 +8,17 @@ The same nodes and topics as bringup_sim.launch.py, with wall-clock time. No tem
   ros2 launch jgb_rover_bringup bringup_real.launch.py serial_port:=/dev/ttyUSB0
   ros2 launch jgb_rover_bringup bringup_real.launch.py lidar:=none          # without the lidar
   ros2 launch jgb_rover_bringup bringup_real.launch.py slow:=true             # walking pace
+  ros2 launch jgb_rover_bringup bringup_real.launch.py arm_driver:=read_only   # arm joints measured, motors untouched
+  ros2 launch jgb_rover_bringup bringup_real.launch.py arm_driver:=on          # arm holds its pose and takes commands
 
 Keep the robot still for the first 3 s (gyro bias calibration).
 """
 import os
+import tempfile
 
 from ament_index_python.packages import get_package_share_directory
 import yaml
+from jgb_rover_bringup.so101_params import so101_params
 from jgb_rover_control.spec_params import load_spec, render, to_measure_warnings, wall_clock
 from launch import LaunchDescription
 from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription, LogInfo, OpaqueFunction, SetEnvironmentVariable
@@ -64,12 +68,31 @@ def launch_setup(context):
                                      '(plugged in? udev rule installed? see QUICKSTART_REAL_ROBOT.md)')]
         lidar = 'none'
 
+    # real arm: read_only = measured joints, torque untouched; on = holds its pose, arm + gripper controllers
+    arm_driver = LaunchConfiguration('arm_driver').perform(context)
+    if arm_driver not in ('none', 'read_only', 'on'):
+        raise RuntimeError(f'arm_driver:={arm_driver}: use none, read_only or on')
+    if not as_bool(context, 'arm'):
+        arm_driver = 'none'
+    arm_file = ''
+    if arm_driver != 'none':
+        with open(os.path.join(desc_share, 'config', 'real_hardware.yaml')) as f:
+            arm_hw = yaml.safe_load(f)['arm']
+        params = so101_params(
+            LaunchConfiguration('arm_calibration').perform(context) or arm_hw['calibration'],
+            os.path.join(desc_share, 'third_party', 'so101', 'so101_new_calib.urdf'), load_spec(), arm_hw,
+            LaunchConfiguration('arm_port').perform(context), arm_driver == 'on')
+        arm_file = os.path.join(tempfile.mkdtemp(prefix='jgb_rover_arm_'), 'so101.yaml')
+        with open(arm_file, 'w') as f:
+            yaml.safe_dump(params, f)
+
     robot_description = ParameterValue(Command(
         ['xacro ', os.path.join(desc_share, 'urdf', 'jgb_rover.urdf.xacro'),
          ' sim_gazebo:=false',
          ' arm:=', LaunchConfiguration('arm'),
          ' lidar:=', lidar,
          ' camera_pitch:=', LaunchConfiguration('camera_pitch'),
+         ' arm_hardware_file:=', arm_file,
          ' serial_port:=', LaunchConfiguration('serial_port')]),
         value_type=str)
 
@@ -96,7 +119,8 @@ def launch_setup(context):
              arguments=[name, '--controller-manager', '/controller_manager',
                         '--controller-manager-timeout', '30'])
         for name in ('joint_state_broadcaster', 'diff_drive_controller')
-        + (('imu_sensor_broadcaster',) if not d435i_imu else ())]
+        + (('imu_sensor_broadcaster',) if not d435i_imu else ())
+        + (('arm_controller', 'gripper_controller') if arm_driver == 'on' else ())]
 
     imu_bias = Node(
         package='jgb_rover_localization', executable='imu_bias_calibration', output='screen',
@@ -114,7 +138,7 @@ def launch_setup(context):
 
     actions = [LogInfo(msg='WARNING ' + w) for w in to_measure_warnings()]
     actions += lidar_warning + [rsp, control_node, *spawners, imu_bias, ekf]
-    if as_bool(context, 'arm'):
+    if as_bool(context, 'arm') and arm_driver == 'none':
         actions.append(Node(package='jgb_rover_bringup', executable='arm_stowed_state.py', output='screen',
                             parameters=[wall]))
 
@@ -150,7 +174,9 @@ def launch_setup(context):
                 'enable_accel': 'true' if d435i_imu else 'false',
                 'gyro_fps': str(int(imu_spec['rate_hz'])), 'accel_fps': str(int(imu_spec['accel_rate_hz'])),
                 'unite_imu_method': '2',      # 2 = linear interpolation (realsense2_camera 4.5x)
-                'pointcloud.enable': 'false', 'align_depth.enable': 'false',
+                'pointcloud.enable': 'false', 
+                # depth lined up with the colour picture, for jgb_rover_objects (needs d435_color:=true)
+                'align_depth.enable': LaunchConfiguration('d435_color'),
                 'depth_module.profile': LaunchConfiguration('d435_depth_profile'),
                 'rgb_camera.profile': LaunchConfiguration('d435_color_profile'),
                 'initial_reset': 'true',      # a D435 left in a bad state by a killed process
@@ -202,7 +228,13 @@ def generate_launch_description():
         DeclareLaunchArgument('camera_pitch', default_value='',
                               description='rad down; empty = robot_spec.yaml camera_d435 (0, level)'),
         DeclareLaunchArgument('arm', default_value='true',
-                              description='SO-101 in the URDF, joints published at the stowed pose (no driver yet)'),
+                              description='SO-101 in the URDF'),
+        DeclareLaunchArgument('arm_driver', default_value='none',
+                              description='none (joints published at the stowed pose) | read_only (measured, torque '
+                                          'untouched) | on (holds its pose, arm_controller + gripper_controller)'),
+        DeclareLaunchArgument('arm_port', default_value='', description='empty = real_hardware.yaml (/dev/ttyACM0)'),
+        DeclareLaunchArgument('arm_calibration', default_value='',
+                              description='LeRobot calibration json; empty = real_hardware.yaml'),
         DeclareLaunchArgument('perception', default_value='true', description='depth floor scan -> /visual_scan (needs camera)'),
         DeclareLaunchArgument('slam', default_value='true', description='slam_toolbox'),
         DeclareLaunchArgument('slam_source', default_value='auto',

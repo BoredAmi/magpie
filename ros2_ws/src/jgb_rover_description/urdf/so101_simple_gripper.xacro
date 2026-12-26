@@ -1,0 +1,38 @@
+<?xml version="1.0"?>
+<!-- Box collision shapes for the two SO-101 fingers, for the simulator only (xacro arg simple_gripper:=true).
+     The finger meshes have about 28 000 triangles each: closing them on an object nearly stops the simulation.
+     Measured from the meshes in the frame <prefix>gripper_frame_link (+z = approach, -x = towards the moving jaw):
+     the inner face of the fixed finger is x = 0; the jaw boxes are flat against the jaw when it is 30 mm open. -->
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <!-- N m. The URDF allows 10, the servo can do about 3 and is limited further on the robot. With 10 the simulated
+       squeeze also spoils the wheels' floor contact: the robot could not drive while holding something. -->
+  <xacro:property name="so101_sim_gripper_effort" value="1.0"/>
+
+  <xacro:macro name="gripper_box" params="name x0 x1 half_y z0 z1">
+    <collision name="${name}">
+      <origin xyz="${-0.0079 - (x0 + x1) / 2} -0.0002 ${-0.0981274 - (z0 + z1) / 2}" rpy="0 0 0"/>
+      <geometry><box size="${x1 - x0} ${2 * half_y} ${z1 - z0}"/></geometry>
+    </collision>
+  </xacro:macro>
+  <xacro:macro name="so101_gripper_boxes" params="">
+    <xacro:gripper_box name="fixed_finger_tip" x0="0.0" x1="0.009" half_y="0.0065" z0="-0.014" z1="0.0063"/>
+    <xacro:gripper_box name="fixed_finger" x0="0.004" x1="0.020" half_y="0.0085" z0="-0.062" z1="-0.014"/>
+    <xacro:gripper_box name="gripper_body" x0="-0.038" x1="0.027" half_y="0.024" z0="-0.105" z1="-0.062"/>
+  </xacro:macro>
+
+  <xacro:macro name="jaw_box" params="name x0 x1 half_y z0 z1">
+    <xacro:property name="a" value="0.195219"/>       <!-- rad, gripper angle at a 30 mm opening -->
+    <xacro:property name="cx" value="${(x0 + x1) / 2}"/>
+    <xacro:property name="cz" value="${(z0 + z1) / 2}"/>
+    <collision name="${name}">
+      <origin xyz="${-0.04206 - cos(a) * cx - sin(a) * cz} ${-0.06786 + sin(a) * cx - cos(a) * cz} 0.01902"
+              rpy="${-pi / 2} 0 ${pi - a}"/>
+      <geometry><box size="${x1 - x0} ${2 * half_y} ${z1 - z0}"/></geometry>
+    </collision>
+  </xacro:macro>
+  <xacro:macro name="so101_jaw_boxes" params="">
+    <xacro:jaw_box name="jaw_tip" x0="-0.039" x1="-0.030" half_y="0.0065" z0="-0.014" z1="0.0055"/>
+    <xacro:jaw_box name="jaw_finger" x0="-0.042" x1="-0.030" half_y="0.0085" z0="-0.062" z1="-0.014"/>
+    <xacro:jaw_box name="jaw_body" x0="-0.038" x1="-0.020" half_y="0.022" z0="-0.090" z1="-0.062"/>
+  </xacro:macro>
+</robot>

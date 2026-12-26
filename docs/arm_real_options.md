@@ -30,7 +30,22 @@ URDF `so101_new_calib` (commit 141aea7). The real arm is calibrated with LeRobot
 
 Stars at the time of checking: 20, 48, 22, 56, 52 (and 139 for legalaspro).
 
-## Recommendation
+## Decision (Dec 2026): own driver, `jgb_rover_hardware/So101System`
+
+Reading the two best candidates changed the plan below, which is kept for reference:
+
+- **`sts_hardware_interface` (8aba701) does not build on Humble:** it needs CMake 3.28, C++23 and the newer
+  `HardwareComponentInterfaceParams` API.
+- **`feetech_ros2_driver` (34ceab6) could build, but does not fit this arm:** it enables torque in `on_init`, before
+  reading the pose; it takes tick 2048 as zero, while LeRobot's zero is the middle of the calibrated range (up to 8 deg
+  apart on this arm); and it reads negative speeds as large positive ones.
+
+Our driver ([`so101_arm.hpp`](../ros2_ws/src/jgb_rover_hardware/include/jgb_rover_hardware/so101_arm.hpp)) reads the
+LeRobot calibration file, never writes the servos' EPROM, refuses to start when servo and file disagree, enables torque
+only with the goal at the present pose, limits speed and range, and runs the bus in its own thread so the wheels are not
+delayed. **Tested only against simulated servos so far** (`test/test_so101_arm.py`, `test/fake_so101.py`).
+
+## Earlier recommendation
 
 1. **First try `sts_hardware_interface` on Humble.** Put it in place of `GazeboSimSystem` in the
    `so101_arm` block of `ros2_control.xacro` when `sim_gazebo:=false`. Everything above it stays as it

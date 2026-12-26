@@ -1,0 +1,19 @@
+{
+ "low_box": {
+  "at_start": true,
+  "goal_reached": true,
+  "gap_to_box_m": 0.22238082104012422,
+  "gap_to_walls_m": 0.4234997844453294,
+  "box_height_m": 0.08,
+  "box_offset_from_direct_line_m": 0.0,
+  "passed": true
+ },
+ "arm_out": {
+  "arm_reached_front_pick": true,
+  "moved_m": 0.0,
+  "turned_deg": 0.0,
+  "arm_stowed_again": true,
+  "drives_again": true,
+  "passed": true
+ }
+}

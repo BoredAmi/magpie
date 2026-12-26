@@ -68,8 +68,7 @@
     </xacro:unless>
   </ros2_control>
 
-  <!-- SO-101 arm, simulation only (no real arm hardware interface yet: see docs/arm_real_options.md).
-       Position command, position + velocity state; starts in robot_spec arm_so101.poses.stowed. -->
+  <!-- SO-101 arm, simulation. Position command, position + velocity state; starts in robot_spec arm_so101.poses.stowed. -->
   <xacro:if value="${arm_on and '$(arg sim_gazebo)'.lower() in ('true', '1')}">
     <ros2_control name="so101_arm" type="system">
       <hardware>
@@ -88,6 +87,43 @@
         </xacro:if>
       </xacro:macro>
       <xacro:arm_joint_interfaces joints="${arm_spec.joints}"/>
+    </ros2_control>
+  </xacro:if>
+
+  <!-- SO-101 arm, real servos (jgb_rover_hardware/So101System) -->
+  <xacro:property name="arm_hw_file" value="$(arg arm_hardware_file)"/>
+  <xacro:if value="${arm_on and arm_hw_file != '' and '$(arg sim_gazebo)'.lower() not in ('true', '1')}">
+    <xacro:property name="arm_hw" value="${xacro.load_yaml(arm_hw_file)}"/>
+    <ros2_control name="so101_arm" type="system">
+      <hardware>
+        <plugin>jgb_rover_hardware/So101System</plugin>
+        <param name="serial_port">${arm_hw.serial_port}</param>
+        <param name="baud_rate">${arm_hw.baud_rate}</param>
+        <param name="max_velocity">${arm_hw.max_velocity}</param>
+        <param name="enable_torque">${arm_hw.enable_torque}</param>
+      </hardware>
+      <xacro:macro name="real_arm_joints" params="joints">
+        <xacro:if value="${len(joints) > 0}">
+          <xacro:property name="jp" value="${arm_hw.joints[joints[0]]}"/>
+          <joint name="${arm_prefix}${joints[0]}">
+            <command_interface name="position"/>
+            <state_interface name="position"/>
+            <state_interface name="velocity"/>
+            <state_interface name="effort"/>
+            <param name="id">${jp.id}</param>
+            <param name="range_min">${jp.range_min}</param>
+            <param name="range_max">${jp.range_max}</param>
+            <param name="homing_offset">${jp.homing_offset}</param>
+            <param name="lower">${jp.lower}</param>
+            <param name="upper">${jp.upper}</param>
+            <param name="map_range_to_limits">${jp.map_range_to_limits}</param>
+            <param name="torque_limit">${jp.torque_limit}</param>
+            <param name="rest">${jp.rest}</param>
+          </joint>
+          <xacro:real_arm_joints joints="${joints[1:]}"/>
+        </xacro:if>
+      </xacro:macro>
+      <xacro:real_arm_joints joints="${arm_spec.joints}"/>
     </ros2_control>
   </xacro:if>
 

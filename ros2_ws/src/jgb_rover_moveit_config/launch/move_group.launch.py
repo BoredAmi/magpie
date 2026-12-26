@@ -18,13 +18,14 @@ from launch_ros.actions import Node
 from moveit_configs_utils import MoveItConfigsBuilder
 
 
-def moveit_config(padding=True):
+def moveit_config(padding=True, camera_pitch=''):
     desc = get_package_share_directory('jgb_rover_description')
     spec = yaml.safe_load(open(os.path.join(desc, 'config', 'robot_spec.yaml')))
     plan = spec['arm_so101']['planning']
     cfg = (MoveItConfigsBuilder('arm_rover', package_name='jgb_rover_moveit_config')
            .robot_description(file_path=os.path.join(desc, 'urdf', 'jgb_rover.urdf.xacro'),
-                              mappings={'planning_padding': 'true' if padding else 'false', 'arm': 'true'})
+                              mappings={'planning_padding': 'true' if padding else 'false', 'arm': 'true',
+                                        'camera_pitch': camera_pitch})
            .robot_description_semantic(file_path='config/arm_rover.srdf.xacro')
            .robot_description_kinematics(file_path='config/kinematics.yaml')
            .trajectory_execution(file_path='config/moveit_controllers.yaml')
@@ -42,7 +43,7 @@ def moveit_config(padding=True):
 
 def setup(context):
     use_sim_time = context.launch_configurations['use_sim_time'] == 'true'
-    cfg = moveit_config(padding=True)
+    cfg = moveit_config(padding=True, camera_pitch=context.launch_configurations['camera_pitch'])
     # move_group reads robot_description as a parameter (the padded model), not the /robot_description topic
     params = [cfg.to_dict(), {'use_sim_time': use_sim_time}]
     actions = [Node(package='moveit_ros_move_group', executable='move_group', output='screen', parameters=params)]
@@ -60,5 +61,7 @@ def generate_launch_description():
     return LaunchDescription([
         DeclareLaunchArgument('use_sim_time', default_value='true', description='false on the real robot'),
         DeclareLaunchArgument('rviz', default_value='false'),
+        DeclareLaunchArgument('camera_pitch', default_value='',
+                              description='D435 pitch down [rad], same as the bringup; empty = robot_spec.yaml'),
         OpaqueFunction(function=setup),
     ])

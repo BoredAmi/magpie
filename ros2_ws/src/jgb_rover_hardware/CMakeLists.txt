@@ -27,14 +27,24 @@ target_include_directories(jgb_rover_mcu_link PUBLIC include ${PROTOCOL_DIR})
 set_target_properties(jgb_rover_mcu_link PROPERTIES POSITION_INDEPENDENT_CODE ON)
 target_compile_features(jgb_rover_mcu_link PUBLIC cxx_std_17)
 
-add_library(jgb_rover_hardware SHARED src/jgb_rover_system.cpp)
-target_link_libraries(jgb_rover_hardware jgb_rover_mcu_link)
+# SO-101 arm on the Feetech servo bus, also ROS-independent
+find_package(Threads REQUIRED)
+add_library(jgb_rover_so101_arm STATIC src/so101_arm.cpp src/feetech_bus.cpp)
+target_include_directories(jgb_rover_so101_arm PUBLIC include)
+target_link_libraries(jgb_rover_so101_arm PUBLIC jgb_rover_mcu_link Threads::Threads)
+set_target_properties(jgb_rover_so101_arm PROPERTIES POSITION_INDEPENDENT_CODE ON)
+
+add_library(jgb_rover_hardware SHARED src/jgb_rover_system.cpp src/so101_system.cpp)
+target_link_libraries(jgb_rover_hardware jgb_rover_mcu_link jgb_rover_so101_arm)
 ament_target_dependencies(jgb_rover_hardware hardware_interface pluginlib rclcpp rclcpp_lifecycle)
 pluginlib_export_plugin_description_file(hardware_interface jgb_rover_hardware.xml)
 
 # command-line probe of the link layer (used by test/test_mcu_link.py, handy on the robot too)
 add_executable(mcu_link_probe test/mcu_link_probe.cpp)
 target_link_libraries(mcu_link_probe jgb_rover_mcu_link)
+
+add_executable(so101_probe test/so101_probe.cpp)
+target_link_libraries(so101_probe jgb_rover_so101_arm)
 
 install(TARGETS jgb_rover_hardware LIBRARY DESTINATION lib)
 install(TARGETS mcu_link_probe RUNTIME DESTINATION lib/${PROJECT_NAME})
@@ -44,6 +54,8 @@ if(BUILD_TESTING)
   find_package(ament_cmake_pytest REQUIRED)
   ament_add_pytest_test(test_mcu_link test/test_mcu_link.py
     ENV MCU_LINK_PROBE=$<TARGET_FILE:mcu_link_probe>)
+  ament_add_pytest_test(test_so101_arm test/test_so101_arm.py
+    ENV SO101_PROBE=$<TARGET_FILE:so101_probe>)
 endif()
 
 ament_package()

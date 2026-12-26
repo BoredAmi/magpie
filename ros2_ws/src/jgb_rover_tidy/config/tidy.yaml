@@ -1,0 +1,33 @@
+tidy_up:
+  ros__parameters:
+    max_tries: 3
+    # Search points in the map frame: x, y, yaw, ... The map starts where the robot was switched on. These are for
+    # the main room of the simulated apartment (together they see 93 % of its open floor); use your own list for a real room.
+    viewpoints: [0.00, -0.50, -1.57,
+                 -0.50, -0.50, -2.62,
+                 -0.50, -0.50, 0.52,
+                 -1.50, -1.00, -1.57,
+                 -1.50, 0.50, -2.62,
+                 -2.50, -0.00, 1.05,
+                 -0.50, -2.00, 1.05,
+                 -0.00, -2.00, 0.52,
+                 1.00, -0.00, -0.00,
+                 0.50, 0.50, 1.57,
+                 0.00, 1.00, -2.62,
+                 0.50, 2.00, -2.62,
+                 -1.00, 2.00, -2.62,
+                 2.50, 0.50, 2.09,
+                 2.50, -0.00, -3.14,
+                 2.00, -0.50, -1.05]
+
+tray_marker_detector:
+  ros__parameters:
+    image_topic: /camera/color/image_raw
+    camera_info_topic: /camera/color/camera_info
+    poses_topic: /tray/marker_poses
+    dictionary: DICT_4X4_50
+    marker_size: 0.08
+    max_rate: 10.0
+    max_distance: 2.5
+    publish_tf: true
+    frame_prefix: tray_marker_

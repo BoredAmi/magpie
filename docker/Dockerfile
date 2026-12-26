@@ -16,6 +16,11 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
       ros-humble-slam-toolbox \
       ros-humble-nav2-map-server \
       ros-humble-moveit \
+      ros-humble-navigation2 \
+      ros-humble-nav2-bringup \
+      ros-humble-vision-msgs \
+      ros-humble-behaviortree-cpp-v3 \
+      ros-humble-message-filters \
       ros-humble-teleop-twist-keyboard \
       ros-humble-xacro \
       ros-humble-joint-state-publisher-gui \
@@ -23,6 +28,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
       ros-humble-cv-bridge \
       python3-opencv \
       python3-matplotlib \
+      python3-scipy \
       python3-pytest \
       python3-colcon-common-extensions \
     && rm -rf /var/lib/apt/lists/*

@@ -1,0 +1,23 @@
+# Object detector and memory. Every value is explained next to its default in segment_core.py and memory_core.py.
+object_detector:
+  ros__parameters:
+    depth_topic: /camera/depth/image_rect_raw       # robot: /camera/aligned_depth_to_color/image_raw
+    colour_topic: /camera/color/image_raw
+    camera_info_topic: /camera/depth/camera_info    # robot: /camera/color/camera_info
+    segmenter: depth_cluster
+    max_rate: 5.0
+    min_score: 0.2
+    refit_floor: true
+    depth_cluster:
+      min_height: 0.008
+      max_height: 0.10
+      max_extent: 0.20
+      max_range: 2.0
+      wall_margin: 0.025
+      depth_noise: 0.005
+
+object_memory:
+  ros__parameters:
+    depth_topic: /camera/depth/image_rect_raw       # the same two topics as above
+    camera_info_topic: /camera/depth/camera_info
+    map_frame: map

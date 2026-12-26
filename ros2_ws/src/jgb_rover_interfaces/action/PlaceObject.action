@@ -1,0 +1,7 @@
+# Drive up to the tray in front of the robot, drop the held object into it and fold the arm.
+---
+bool success
+bool holding
+string failed_at
+string message
+---

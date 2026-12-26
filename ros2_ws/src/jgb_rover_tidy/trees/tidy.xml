@@ -1,0 +1,40 @@
+<!-- In this order: deliver what is in the gripper; fetch the next known object; go on searching. Pick and Place end
+     with backing off, so the robot always has room to turn. The loop ends (with FAILURE) when there is nothing
+     left to fetch and no search point left, or when an object could not be delivered. -->
+<root main_tree_to_execute="TidyUp">
+  <BehaviorTree ID="TidyUp">
+    <Repeat num_cycles="-1">
+      <Fallback>
+        <Sequence name="deliver">
+          <Holding/>
+          <RetryUntilSuccessful num_attempts="3">
+            <Sequence>
+              <TrayStandoff pose="{tray_standoff}"/>
+              <GoTo pose="{tray_standoff}"/>
+              <Place/>
+            </Sequence>
+          </RetryUntilSuccessful>
+        </Sequence>
+        <Sequence name="fetch">
+          <ChooseObject object="{object}" pose="{standoff}"/>
+          <ForceSuccess>
+            <Sequence>
+              <GoTo pose="{standoff}"/>
+              <Look seconds="1.0"/>
+              <Pick object="{object}"/>
+            </Sequence>
+          </ForceSuccess>
+        </Sequence>
+        <Sequence name="search">
+          <NextViewpoint pose="{viewpoint}"/>
+          <ForceSuccess>
+            <Sequence>
+              <GoTo pose="{viewpoint}"/>
+              <Look seconds="3.0"/>
+            </Sequence>
+          </ForceSuccess>
+        </Sequence>
+      </Fallback>
+    </Repeat>
+  </BehaviorTree>
+</root>
