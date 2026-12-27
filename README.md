@@ -6,6 +6,12 @@ Magpie is a differential-drive rover with an SO-101 arm, an RGB-D camera and a l
 a room, finds small objects on the floor, picks them up and puts them in a tray, on its own. The chassis,
 electronics, firmware and ROS 2 software are all in this repository.
 
+<p align="center">
+  <a href="results/tidy/tidy_sim.mp4"><img src="results/tidy/tidy_sim.gif" width="75%" alt="The robot picks up a block and drops it in the tray (simulation)"></a>
+</p>
+<p align="center"><em>Simulation: the robot has searched the room, picks up a block and drops it in the tray.
+<a href="results/tidy/tidy_sim.mp4">Whole run, five objects (1:45)</a>. How often it works: <a href="results/tidy/README.md">results</a>.</em></p>
+
 ## Status
 
 | part | simulation | real robot |
@@ -18,7 +24,7 @@ electronics, firmware and ROS 2 software are all in this repository.
 | Autonomous navigation (Nav2) | working, [measured](results/navigation/README.md) | next, after the lidar |
 | Finding objects and remembering where they are | working, [measured](results/objects/README.md) | planned |
 | Picking up small objects | working, [measured](results/pick/README.md) | planned |
-| Tidying a room into a tray | working, [first runs](results/tidy/README.md) | planned |
+| Tidying a room into a tray | working, [15 of 15 objects in 3 new rooms](results/tidy/README.md) | planned |
 | Learned grasping compared with classical grasping | | planned |
 
 **All numbers in this README come from simulation** unless a row says otherwise.

@@ -14,13 +14,21 @@ The simulator's true poses decide what counts. **Simulation only; nothing here h
 | `seed5.json` | **3 of 5** | 10 min | 38 m | 1, two pens left behind |
 | `seed6.json` | 5 of 5 | 13 min | 59 m | 0 |
 | *fixes 5 and 6 below* | | | | |
-| new scenes | still to be run | | | |
+| `seed7.json` | 5 of 5 | 13 min | 59 m | 0 |
+| `seed8.json` | 5 of 5 | 12 min | 48 m | 0 |
+| `seed9.json` | 5 of 5 | 12 min | 50 m | 0 |
 
 Time is simulated time. Each scene was run once, on seeds that were not used during development. Nobody helped, and every
 run ended by itself.
 
-Together 27 of 30 objects, but the code changed in between. After the fixes, scenes 3 and 5 gave 5 of 5 when repeated. The
-fixes were found with those scenes, so this proves little.
+**With the final code: 15 of 15 objects in three new scenes (7 to 9).** That is a small sample: a true success rate of
+about 80 % per object could still give this result by luck. Over all nine scenes it is 42 of 45, but the code changed twice
+in between. After the fixes, scenes 3 and 5 gave 5 of 5 when repeated. The fixes were found with those scenes, so this
+proves little.
+
+Two things went wrong in scenes 7 to 9, and the robot recovered from both by itself. In scene 7 Nav2 gave up on one search
+point because it kept seeing an obstacle ahead. In scene 8 the tray marker was not in view at the first drop, and driving up
+again solved it. In all three scenes no object moved before the robot had stopped to pick it up.
 
 [Video of the repeated scene 5](tidy_sim.mp4) (simulation, 3x and 20x speed; `seed5_filmed_after_fix.json`).
 
