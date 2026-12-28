@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate worlds/apartment*.sdf plus the ArUco and poster models from config/apartment_layout.yaml.
+"""Generate worlds/*.sdf plus their textured models (ArUco, posters, floors) from config/*_layout.yaml.
 
 The textures are drawn with OpenCV. Run from anywhere (needs the system OpenCV, not a pip one):
     PYTHONNOUSERSITE=1 python3 ros2_ws/src/jgb_rover_gazebo/scripts/gen_world.py
@@ -55,6 +55,41 @@ def poster_image(seed: int, w_px: int, h_px: int) -> np.ndarray:
     return img
 
 
+def planks_image(size, seed: int, width: float, length: float, px_per_m=220) -> np.ndarray:
+    """Wooden floor: boards of slightly different brown with grain and dark gaps."""
+    rng = np.random.default_rng(seed)
+    w_px, h_px = int(size[0] * px_per_m), int(size[1] * px_per_m)
+    img = np.zeros((h_px, w_px, 3), np.float32)
+    board, piece = int(width * px_per_m), int(length * px_per_m)
+    for y in range(0, h_px, board):
+        for x in range(-int(rng.integers(0, piece)), w_px, piece):
+            base = np.array([62, 100, 140]) * rng.uniform(0.75, 1.2) + rng.uniform(-6, 6, 3)
+            h, w = min(board, h_px - y), min(x + piece, w_px) - max(x, 0)
+            if w <= 0:
+                continue
+            grain = cv2.resize(rng.normal(0, 1, (h, max(2, w // 60))).astype(np.float32), (w, h))
+            img[y:y + h, max(x, 0):max(x, 0) + w] = base + 9 * grain[..., None]
+            cv2.rectangle(img, (max(x, 0), y), (max(x, 0) + w - 1, y + h - 1), (25, 40, 55), 1)
+    return img.clip(0, 255).astype(np.uint8)
+
+
+def stones_image(size, seed: int, stone: float, px_per_m=220) -> np.ndarray:
+    """Irregular stone slabs of about `stone` metres with darker joints."""
+    rng = np.random.default_rng(seed)
+    w, h = int(size[0] * px_per_m), int(size[1] * px_per_m)
+    centres = np.ones((h, w), np.uint8)
+    n = int(size[0] * size[1] / stone ** 2)
+    centres[rng.integers(0, h, n), rng.integers(0, w, n)] = 0
+    _, slab = cv2.distanceTransformWithLabels(centres, cv2.DIST_L2, 5, labelType=cv2.DIST_LABEL_PIXEL)
+    k = slab.max() + 1
+    colours = np.array([128, 142, 150]) * rng.uniform(0.7, 1.15, (k, 1)) + rng.uniform(-8, 8, (k, 3))
+    cloud = cv2.resize(rng.normal(0, 1, (h // 12, w // 12)).astype(np.float32), (w, h))
+    img = colours[slab] + 7 * cloud[..., None]
+    s = slab.astype(np.float32)
+    img[cv2.dilate(s, np.ones((3, 3))) != cv2.erode(s, np.ones((3, 3)))] = (62, 68, 72)
+    return img.clip(0, 255).astype(np.uint8)
+
+
 # --------------------------------------------------------------------------- sdf helpers
 def rgba(c, a=1.0):
     return f'{c[0]} {c[1]} {c[2]} {a}'
@@ -82,8 +117,8 @@ def static_model(name, pose, geometry, colour, mu=None, collide=True) -> str:
     </model>'''
 
 
-def textured_wall_model_dir(models_dir: Path, name: str, image: np.ndarray, size_wh) -> None:
-    """A visual-only plane facing +x of the model frame, textured with image."""
+def textured_wall_model_dir(models_dir: Path, name: str, image: np.ndarray, size_wh, normal='1 0 0') -> None:
+    """A visual-only plane facing +x of the model frame (or along `normal`), textured with image."""
     d = models_dir / name
     (d / 'materials' / 'textures').mkdir(parents=True, exist_ok=True)
     cv2.imwrite(str(d / 'materials' / 'textures' / f'{name}.png'), image)
@@ -101,7 +136,7 @@ def textured_wall_model_dir(models_dir: Path, name: str, image: np.ndarray, size
     <static>true</static>
     <link name="link">
       <visual name="visual">
-        <geometry><plane><normal>1 0 0</normal><size>{size_wh[0]} {size_wh[1]}</size></plane></geometry>
+        <geometry><plane><normal>{normal}</normal><size>{size_wh[0]} {size_wh[1]}</size></plane></geometry>
         <material>
           <ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><specular>0 0 0 1</specular>
           <pbr><metal>
@@ -136,6 +171,11 @@ def build_world(L: dict, models_dir: Path, with_slip: bool) -> str:
         'floor', '0 0 0 0 0 0',
         f'<plane><normal>0 0 1</normal><size>{fl["size"][0]} {fl["size"][1]}</size></plane>',
         fl['color'], mu=fl['mu']))
+    for kind, draw in (('planks', planks_image), ('stones', stones_image)):
+        if kind in fl:
+            name = f'{L["world_name"]}_floor'
+            textured_wall_model_dir(models_dir, name, draw(fl['size'], **fl[kind]), fl['size'], '0 0 1')
+            parts.append(include(name, '0 0 0.0005 0 0 0'))
 
     w = L['walls']
     for name, (cx, cy, lx, ly) in w['boxes'].items():
@@ -164,30 +204,32 @@ def build_world(L: dict, models_dir: Path, with_slip: bool) -> str:
                 f'slip_patch_{i}', f'{p["xy"][0]} {p["xy"][1]} 0.0005 0 0 0',
                 f'<box><size>{p["size"][0]} {p["size"][1]} 0.001</size></box>', fl['color'], mu=sp['mu']))
 
-    po = L['posters']
-    w_px = 512
-    h_px = int(round(w_px * po['size'][1] / po['size'][0]))
-    for item in po['items']:
-        textured_wall_model_dir(models_dir, item['name'], poster_image(item['seed'], w_px, h_px), po['size'])
-        parts.append(include(item['name'], wall_item_pose(item, po['z_centre'])))
+    if 'posters' in L:
+        po = L['posters']
+        w_px = 512
+        h_px = int(round(w_px * po['size'][1] / po['size'][0]))
+        for item in po['items']:
+            textured_wall_model_dir(models_dir, item['name'], poster_image(item['seed'], w_px, h_px), po['size'])
+            parts.append(include(item['name'], wall_item_pose(item, po['z_centre'])))
 
-    ar = L['aruco']
-    dictionary = aruco_dictionary(ar['dictionary'])
-    bits = int(ar['dictionary'].split('_')[1][0])          # DICT_4X4_50 -> 4
-    cells = bits + 2                                         # + black border
-    margin = 1                                               # white quiet zone, cells
-    cell_m = ar['marker_size'] / cells
-    plane = (cells + 2 * margin) * cell_m
-    for item in ar['items']:
-        name = f'aruco_marker_{item["id"]}'
-        img = aruco_image(dictionary, item['id'], cells, ar['texture_px_per_cell'], margin)
-        textured_wall_model_dir(models_dir, name, img, (plane, plane))
-        parts.append(include(name, wall_item_pose(item, ar['z_centre'])))
+    if 'aruco' in L:
+        ar = L['aruco']
+        dictionary = aruco_dictionary(ar['dictionary'])
+        bits = int(ar['dictionary'].split('_')[1][0])          # DICT_4X4_50 -> 4
+        cells = bits + 2                                         # + black border
+        margin = 1                                               # white quiet zone, cells
+        cell_m = ar['marker_size'] / cells
+        plane = (cells + 2 * margin) * cell_m
+        for item in ar['items']:
+            name = f'aruco_marker_{item["id"]}'
+            img = aruco_image(dictionary, item['id'], cells, ar['texture_px_per_cell'], margin)
+            textured_wall_model_dir(models_dir, name, img, (plane, plane))
+            parts.append(include(name, wall_item_pose(item, ar['z_centre'])))
 
     lt = L['lighting']
     shadows = 'true' if lt['cast_shadows'] else 'false'
     return f'''<?xml version="1.0"?>
-<!-- GENERATED by scripts/gen_world.py from config/apartment_layout.yaml. Do not edit by hand. -->
+<!-- GENERATED by scripts/gen_world.py from config/{L.get('layout_file', 'apartment_layout.yaml')}. Do not edit by hand. -->
 <sdf version="1.8">
   <world name="{L['world_name']}">
     <physics name="1ms" type="ignored">
@@ -227,14 +269,18 @@ def main():
     ap.add_argument('--layout', default=str(PKG / 'config' / 'apartment_layout.yaml'))
     args = ap.parse_args()
     layout = yaml.safe_load(Path(args.layout).read_text())
+    layout['layout_file'] = Path(args.layout).name
     models_dir = PKG / 'models'
     worlds_dir = PKG / 'worlds'
     worlds_dir.mkdir(exist_ok=True)
     name = layout['world_name']
     (worlds_dir / f'{name}.sdf').write_text(build_world(layout, models_dir, with_slip=False))
-    slip = dict(layout, world_name=f'{name}_slip')
-    (worlds_dir / f'{name}_slip.sdf').write_text(build_world(slip, models_dir, with_slip=True))
-    print(f'wrote {worlds_dir}/{name}.sdf, {name}_slip.sdf and {len(list(models_dir.iterdir()))} models')
+    written = [f'{name}.sdf']
+    if 'slip_patches' in layout:
+        slip = dict(layout, world_name=f'{name}_slip')
+        (worlds_dir / f'{name}_slip.sdf').write_text(build_world(slip, models_dir, with_slip=True))
+        written.append(f'{name}_slip.sdf')
+    print(f'wrote {", ".join(written)} in {worlds_dir} and {len(list(models_dir.iterdir()))} models')
 
 
 if __name__ == '__main__':

@@ -1,8 +1,7 @@
 """Interface of the object segmentation, and the learning-free baseline behind it. No ROS imports.
 
 A Segmenter turns a Frame (depth + colour + camera pose) into instance masks. Everything after that (3D
-position, size, long axis; localise_core.py) is shared. A learned model replaces the baseline by implementing
-Segmenter.segment() and adding itself to SEGMENTERS; nothing else changes.
+position, size, long axis; localise_core.py) is shared. The learned one is in learned_core.py.
 """
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
@@ -190,6 +189,3 @@ class DepthClusterSegmenter(Segmenter):
         size = 1.0 - np.exp(-h.size / 25.0)
         height = min(1.0, top / (2 * c.min_height))
         return float(size * height)
-
-
-SEGMENTERS = {'depth_cluster': DepthClusterSegmenter}

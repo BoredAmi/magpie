@@ -1,0 +1,653 @@
+{
+ "data": "val_apartment",
+ "min_score": 0.2,
+ "results": {
+  "learned": {
+   "clean": {
+    "placements_seen_within_1.5m": 70,
+    "within_1.5m": {
+     "objects_seen": 115,
+     "detected": 112,
+     "false_positives": 0,
+     "recall": 0.9739,
+     "precision": 1.0,
+     "position_error_mm": {
+      "n": 112,
+      "mean": 3.2,
+      "median": 2.6,
+      "p90": 5.2,
+      "max": 27.8
+     },
+     "yaw_error_deg": {
+      "n": 77,
+      "mean": 2.9,
+      "median": 1.7,
+      "p90": 5.9,
+      "max": 17.7
+     }
+    },
+    "by_distance": {
+     "0.3-0.6 m": {
+      "objects_seen": 31,
+      "detected": 30,
+      "false_positives": 0,
+      "recall": 0.9677,
+      "precision": 1.0,
+      "position_error_mm": {
+       "n": 30,
+       "mean": 1.5,
+       "median": 1.1,
+       "p90": 2.8,
+       "max": 4.4
+      },
+      "yaw_error_deg": {
+       "n": 19,
+       "mean": 1.2,
+       "median": 1.2,
+       "p90": 1.7,
+       "max": 4.9
+      }
+     },
+     "0.6-0.9 m": {
+      "objects_seen": 27,
+      "detected": 27,
+      "false_positives": 0,
+      "recall": 1.0,
+      "precision": 1.0,
+      "position_error_mm": {
+       "n": 27,
+       "mean": 2.3,
+       "median": 2.2,
+       "p90": 3.5,
+       "max": 5.8
+      },
+      "yaw_error_deg": {
+       "n": 18,
+       "mean": 1.8,
+       "median": 1.1,
+       "p90": 4.0,
+       "max": 5.8
+      }
+     },
+     "0.9-1.2 m": {
+      "objects_seen": 30,
+      "detected": 30,
+      "false_positives": 0,
+      "recall": 1.0,
+      "precision": 1.0,
+      "position_error_mm": {
+       "n": 30,
+       "mean": 3.8,
+       "median": 3.2,
+       "p90": 6.3,
+       "max": 12.1
+      },
+      "yaw_error_deg": {
+       "n": 23,
+       "mean": 4.6,
+       "median": 2.5,
+       "p90": 13.4,
+       "max": 17.7
+      }
+     },
+     "1.2-1.5 m": {
+      "objects_seen": 27,
+      "detected": 25,
+      "false_positives": 0,
+      "recall": 0.9259,
+      "precision": 1.0,
+      "position_error_mm": {
+       "n": 25,
+       "mean": 5.5,
+       "median": 4.6,
+       "p90": 6.6,
+       "max": 27.8
+      },
+      "yaw_error_deg": {
+       "n": 17,
+       "mean": 3.8,
+       "median": 2.4,
+       "p90": 9.1,
+       "max": 14.8
+      }
+     },
+     "1.5-1.8 m": {
+      "objects_seen": 22,
+      "detected": 22,
+      "false_positives": 0,
+      "recall": 1.0,
+      "precision": 1.0,
+      "position_error_mm": {
+       "n": 22,
+       "mean": 5.8,
+       "median": 5.3,
+       "p90": 8.3,
+       "max": 26.3
+      },
+      "yaw_error_deg": {
+       "n": 10,
+       "mean": 4.6,
+       "median": 4.0,
+       "p90": 7.4,
+       "max": 18.4
+      }
+     },
+     "1.8-2.0 m": {
+      "objects_seen": 8,
+      "detected": 8,
+      "false_positives": 0,
+      "recall": 1.0,
+      "precision": 1.0,
+      "position_error_mm": {
+       "n": 8,
+       "mean": 5.0,
+       "median": 5.7,
+       "p90": 7.0,
+       "max": 7.9
+      },
+      "yaw_error_deg": {
+       "n": 5,
+       "mean": 6.0,
+       "median": 3.7,
+       "p90": 12.6,
+       "max": 16.8
+      }
+     }
+    },
+    "by_class_within_1.5m": {
+     "toy_block": {
+      "objects_seen": 39,
+      "detected": 36,
+      "recall": 0.9231,
+      "position_error_mm": {
+       "n": 36,
+       "mean": 2.3,
+       "median": 2.0,
+       "p90": 4.6,
+       "max": 6.1
+      },
+      "yaw_error_deg": {
+       "n": 36,
+       "mean": 4.2,
+       "median": 2.1,
+       "p90": 13.0,
+       "max": 17.7
+      }
+     },
+     "marker_pen": {
+      "objects_seen": 41,
+      "detected": 41,
+      "recall": 1.0,
+      "position_error_mm": {
+       "n": 41,
+       "mean": 4.4,
+       "median": 3.2,
+       "p90": 8.2,
+       "max": 27.8
+      },
+      "yaw_error_deg": {
+       "n": 41,
+       "mean": 1.8,
+       "median": 1.5,
+       "p90": 3.0,
+       "max": 9.7
+      }
+     },
+     "ball": {
+      "objects_seen": 35,
+      "detected": 35,
+      "recall": 1.0,
+      "position_error_mm": {
+       "n": 35,
+       "mean": 2.7,
+       "median": 2.8,
+       "p90": 4.7,
+       "max": 5.5
+      },
+      "yaw_error_deg": null
+     }
+    },
+    "marker_pen_yaw_within_1.5m": {
+     "n": 41,
+     "mean": 1.8,
+     "median": 1.5,
+     "p90": 3.0,
+     "max": 9.7
+    },
+    "share_with_position_error_below_15mm_within_1.5m": 0.9911,
+    "ms_per_picture": 114.5,
+    "class_right_within_1.5m": 0.9732
+   },
+   "stereo": {
+    "placements_seen_within_1.5m": 70,
+    "within_1.5m": {
+     "objects_seen": 115,
+     "detected": 111,
+     "false_positives": 1,
+     "recall": 0.9652,
+     "precision": 0.9911,
+     "position_error_mm": {
+      "n": 111,
+      "mean": 5.6,
+      "median": 3.8,
+      "p90": 13.7,
+      "max": 31.7
+     },
+     "yaw_error_deg": {
+      "n": 77,
+      "mean": 9.5,
+      "median": 4.9,
+      "p90": 26.7,
+      "max": 44.7
+     }
+    },
+    "by_distance": {
+     "0.3-0.6 m": {
+      "objects_seen": 31,
+      "detected": 30,
+      "false_positives": 0,
+      "recall": 0.9677,
+      "precision": 1.0,
+      "position_error_mm": {
+       "n": 30,
+       "mean": 2.2,
+       "median": 1.8,
+       "p90": 4.9,
+       "max": 6.7
+      },
+      "yaw_error_deg": {
+       "n": 19,
+       "mean": 7.5,
+       "median": 2.3,
+       "p90": 18.7,
+       "max": 43.3
+      }
+     },
+     "0.6-0.9 m": {
+      "objects_seen": 27,
+      "detected": 27,
+      "false_positives": 0,
+      "recall": 1.0,
+      "precision": 1.0,
+      "position_error_mm": {
+       "n": 27,
+       "mean": 6.1,
+       "median": 2.8,
+       "p90": 16.1,
+       "max": 31.7
+      },
+      "yaw_error_deg": {
+       "n": 18,
+       "mean": 10.0,
+       "median": 5.4,
+       "p90": 25.4,
+       "max": 44.7
+      }
+     },
+     "0.9-1.2 m": {
+      "objects_seen": 30,
+      "detected": 30,
+      "false_positives": 0,
+      "recall": 1.0,
+      "precision": 1.0,
+      "position_error_mm": {
+       "n": 30,
+       "mean": 7.8,
+       "median": 5.2,
+       "p90": 18.2,
+       "max": 30.3
+      },
+      "yaw_error_deg": {
+       "n": 23,
+       "mean": 9.0,
+       "median": 6.5,
+       "p90": 17.5,
+       "max": 42.4
+      }
+     },
+     "1.2-1.5 m": {
+      "objects_seen": 27,
+      "detected": 24,
+      "false_positives": 1,
+      "recall": 0.8889,
+      "precision": 0.96,
+      "position_error_mm": {
+       "n": 24,
+       "mean": 6.8,
+       "median": 5.7,
+       "p90": 13.5,
+       "max": 17.8
+      },
+      "yaw_error_deg": {
+       "n": 17,
+       "mean": 11.8,
+       "median": 4.9,
+       "p90": 29.8,
+       "max": 38.8
+      }
+     },
+     "1.5-1.8 m": {
+      "objects_seen": 22,
+      "detected": 21,
+      "false_positives": 0,
+      "recall": 0.9545,
+      "precision": 1.0,
+      "position_error_mm": {
+       "n": 21,
+       "mean": 11.8,
+       "median": 11.1,
+       "p90": 19.1,
+       "max": 34.2
+      },
+      "yaw_error_deg": {
+       "n": 9,
+       "mean": 19.5,
+       "median": 15.6,
+       "p90": 37.3,
+       "max": 43.9
+      }
+     },
+     "1.8-2.0 m": {
+      "objects_seen": 8,
+      "detected": 8,
+      "false_positives": 0,
+      "recall": 1.0,
+      "precision": 1.0,
+      "position_error_mm": {
+       "n": 8,
+       "mean": 11.2,
+       "median": 10.0,
+       "p90": 21.7,
+       "max": 28.8
+      },
+      "yaw_error_deg": {
+       "n": 5,
+       "mean": 14.8,
+       "median": 9.8,
+       "p90": 28.6,
+       "max": 33.2
+      }
+     }
+    },
+    "by_class_within_1.5m": {
+     "toy_block": {
+      "objects_seen": 39,
+      "detected": 36,
+      "recall": 0.9231,
+      "position_error_mm": {
+       "n": 36,
+       "mean": 3.8,
+       "median": 2.9,
+       "p90": 5.3,
+       "max": 19.6
+      },
+      "yaw_error_deg": {
+       "n": 36,
+       "mean": 15.6,
+       "median": 11.4,
+       "p90": 39.6,
+       "max": 44.7
+      }
+     },
+     "marker_pen": {
+      "objects_seen": 41,
+      "detected": 41,
+      "recall": 1.0,
+      "position_error_mm": {
+       "n": 41,
+       "mean": 8.5,
+       "median": 6.7,
+       "p90": 17.3,
+       "max": 31.7
+      },
+      "yaw_error_deg": {
+       "n": 41,
+       "mean": 4.1,
+       "median": 3.2,
+       "p90": 8.6,
+       "max": 23.5
+      }
+     },
+     "ball": {
+      "objects_seen": 35,
+      "detected": 34,
+      "recall": 0.9714,
+      "position_error_mm": {
+       "n": 34,
+       "mean": 4.2,
+       "median": 3.6,
+       "p90": 7.1,
+       "max": 18.2
+      },
+      "yaw_error_deg": null
+     }
+    },
+    "marker_pen_yaw_within_1.5m": {
+     "n": 41,
+     "mean": 4.1,
+     "median": 3.2,
+     "p90": 8.6,
+     "max": 23.5
+    },
+    "share_with_position_error_below_15mm_within_1.5m": 0.9189,
+    "ms_per_picture": 104.3,
+    "class_right_within_1.5m": 0.973
+   },
+   "stereo x2": {
+    "placements_seen_within_1.5m": 70,
+    "within_1.5m": {
+     "objects_seen": 115,
+     "detected": 110,
+     "false_positives": 1,
+     "recall": 0.9565,
+     "precision": 0.991,
+     "position_error_mm": {
+      "n": 110,
+      "mean": 10.2,
+      "median": 7.3,
+      "p90": 27.4,
+      "max": 36.4
+     },
+     "yaw_error_deg": {
+      "n": 76,
+      "mean": 15.6,
+      "median": 11.1,
+      "p90": 38.7,
+      "max": 66.7
+     }
+    },
+    "by_distance": {
+     "0.3-0.6 m": {
+      "objects_seen": 31,
+      "detected": 30,
+      "false_positives": 0,
+      "recall": 0.9677,
+      "precision": 1.0,
+      "position_error_mm": {
+       "n": 30,
+       "mean": 4.7,
+       "median": 3.9,
+       "p90": 8.3,
+       "max": 16.6
+      },
+      "yaw_error_deg": {
+       "n": 19,
+       "mean": 14.4,
+       "median": 8.9,
+       "p90": 38.6,
+       "max": 43.3
+      }
+     },
+     "0.6-0.9 m": {
+      "objects_seen": 27,
+      "detected": 27,
+      "false_positives": 0,
+      "recall": 1.0,
+      "precision": 1.0,
+      "position_error_mm": {
+       "n": 27,
+       "mean": 8.5,
+       "median": 5.1,
+       "p90": 24.4,
+       "max": 36.4
+      },
+      "yaw_error_deg": {
+       "n": 18,
+       "mean": 12.7,
+       "median": 8.2,
+       "p90": 33.5,
+       "max": 40.4
+      }
+     },
+     "0.9-1.2 m": {
+      "objects_seen": 30,
+      "detected": 30,
+      "false_positives": 0,
+      "recall": 1.0,
+      "precision": 1.0,
+      "position_error_mm": {
+       "n": 30,
+       "mean": 13.7,
+       "median": 10.6,
+       "p90": 28.9,
+       "max": 33.3
+      },
+      "yaw_error_deg": {
+       "n": 23,
+       "mean": 12.9,
+       "median": 11.6,
+       "p90": 28.5,
+       "max": 38.5
+      }
+     },
+     "1.2-1.5 m": {
+      "objects_seen": 27,
+      "detected": 23,
+      "false_positives": 1,
+      "recall": 0.8519,
+      "precision": 0.9583,
+      "position_error_mm": {
+       "n": 23,
+       "mean": 15.1,
+       "median": 11.7,
+       "p90": 32.8,
+       "max": 36.2
+      },
+      "yaw_error_deg": {
+       "n": 16,
+       "mean": 24.1,
+       "median": 21.2,
+       "p90": 41.9,
+       "max": 66.7
+      }
+     },
+     "1.5-1.8 m": {
+      "objects_seen": 22,
+      "detected": 18,
+      "false_positives": 1,
+      "recall": 0.8182,
+      "precision": 0.9474,
+      "position_error_mm": {
+       "n": 18,
+       "mean": 19.5,
+       "median": 19.4,
+       "p90": 33.7,
+       "max": 39.3
+      },
+      "yaw_error_deg": {
+       "n": 8,
+       "mean": 35.6,
+       "median": 27.0,
+       "p90": 68.6,
+       "max": 77.6
+      }
+     },
+     "1.8-2.0 m": {
+      "objects_seen": 8,
+      "detected": 5,
+      "false_positives": 2,
+      "recall": 0.625,
+      "precision": 0.7143,
+      "position_error_mm": {
+       "n": 5,
+       "mean": 21.4,
+       "median": 26.8,
+       "p90": 31.5,
+       "max": 32.9
+      },
+      "yaw_error_deg": {
+       "n": 5,
+       "mean": 23.4,
+       "median": 31.8,
+       "p90": 32.0,
+       "max": 32.2
+      }
+     }
+    },
+    "by_class_within_1.5m": {
+     "toy_block": {
+      "objects_seen": 39,
+      "detected": 36,
+      "recall": 0.9231,
+      "position_error_mm": {
+       "n": 36,
+       "mean": 6.9,
+       "median": 4.8,
+       "p90": 11.7,
+       "max": 33.3
+      },
+      "yaw_error_deg": {
+       "n": 36,
+       "mean": 20.5,
+       "median": 15.5,
+       "p90": 39.6,
+       "max": 43.3
+      }
+     },
+     "marker_pen": {
+      "objects_seen": 41,
+      "detected": 40,
+      "recall": 0.9756,
+      "position_error_mm": {
+       "n": 40,
+       "mean": 15.4,
+       "median": 13.7,
+       "p90": 33.7,
+       "max": 36.4
+      },
+      "yaw_error_deg": {
+       "n": 40,
+       "mean": 11.1,
+       "median": 7.5,
+       "p90": 28.0,
+       "max": 66.7
+      }
+     },
+     "ball": {
+      "objects_seen": 35,
+      "detected": 34,
+      "recall": 0.9714,
+      "position_error_mm": {
+       "n": 34,
+       "mean": 7.7,
+       "median": 6.3,
+       "p90": 15.9,
+       "max": 35.4
+      },
+      "yaw_error_deg": null
+     }
+    },
+    "marker_pen_yaw_within_1.5m": {
+     "n": 40,
+     "mean": 11.1,
+     "median": 7.5,
+     "p90": 28.0,
+     "max": 66.7
+    },
+    "share_with_position_error_below_15mm_within_1.5m": 0.7818,
+    "ms_per_picture": 103.6,
+    "class_right_within_1.5m": 0.9818
+   }
+  }
+ }
+}

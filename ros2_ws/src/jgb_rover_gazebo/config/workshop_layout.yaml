@@ -1,0 +1,44 @@
+# Layout of worlds/workshop.sdf, a second room for the object detectors. The first network was tested here once; its
+# mistakes led to changes, so since then it is a validation room. The unseen test room is gallery_layout.yaml.
+# Other furniture, other colours and a plank floor instead of a plain one. Regenerate:
+#   PYTHONNOUSERSITE=1 python3 scripts/gen_world.py --layout config/workshop_layout.yaml
+# The format is explained in apartment_layout.yaml.
+
+world_name: workshop
+
+floor:
+  size: [10.0, 8.0]
+  color: [0.55, 0.40, 0.26]
+  planks: {seed: 11, width: 0.14, length: 1.2}     # drawn texture instead of the plain colour
+  mu: 1.0
+
+walls:
+  height: 0.6
+  thickness: 0.1
+  color: [0.62, 0.70, 0.66]      # grey-green
+  # interior x [-2.2, 3.2], y [-2.0, 2.0]
+  boxes:
+    south: [0.5, -2.05, 5.6, 0.1]
+    north: [0.5,  2.05, 5.6, 0.1]
+    west:  [-2.25, 0.0, 0.1, 4.0]
+    east:  [3.25,  0.0, 0.1, 4.0]
+
+obstacles:
+  # workbench 1.4 x 0.6 m with square legs
+  - {name: bench_leg_0, type: box, xy: [0.4, 1.80], size: [0.07, 0.07, 0.80], color: [0.30, 0.32, 0.35]}
+  - {name: bench_leg_1, type: box, xy: [1.8, 1.80], size: [0.07, 0.07, 0.80], color: [0.30, 0.32, 0.35]}
+  - {name: bench_leg_2, type: box, xy: [0.4, 1.20], size: [0.07, 0.07, 0.80], color: [0.30, 0.32, 0.35]}
+  - {name: bench_leg_3, type: box, xy: [1.8, 1.20], size: [0.07, 0.07, 0.80], color: [0.30, 0.32, 0.35]}
+  - {name: bench_top,   type: box, xy: [1.1, 1.50], size: [1.5, 0.7, 0.05], z_base: 0.80, color: [0.70, 0.55, 0.35]}
+  # round stool, one column on a flat foot
+  - {name: stool_foot,   type: cylinder, xy: [0.9, 0.55], radius: 0.18, height: 0.04, color: [0.20, 0.20, 0.22]}
+  - {name: stool_column, type: cylinder, xy: [0.9, 0.55], radius: 0.03, height: 0.50, color: [0.75, 0.75, 0.78]}
+  # storage
+  - {name: crate_red,  type: box, xy: [2.6, -1.4], yaw: -0.2, size: [0.60, 0.40, 0.30], color: [0.70, 0.15, 0.12]}
+  - {name: shelf,      type: box, xy: [-1.95, 0.6], size: [0.40, 1.40, 0.55], color: [0.85, 0.85, 0.80]}
+  - {name: paint_can,  type: cylinder, xy: [-0.9, -1.6], radius: 0.10, height: 0.22, color: [0.85, 0.65, 0.10]}
+  - {name: toolbox,    type: box, xy: [0.6, -1.65], yaw: 0.15, size: [0.45, 0.22, 0.22], color: [0.15, 0.25, 0.55]}
+
+lighting:
+  cast_shadows: true
+  ambient: [0.45, 0.45, 0.45]

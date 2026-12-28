@@ -9,6 +9,7 @@ from dataclasses import dataclass
 import numpy as np
 
 ELONGATED = 'elongated'
+LONG = (ELONGATED, 'marker_pen')      # shape from the depth detector, class from the learned one
 
 
 def wrap(a, period=2 * math.pi):
@@ -45,7 +46,7 @@ class ObjectTrack:
 
     @property
     def period(self):
-        return math.pi if self.label == ELONGATED else math.pi / 2
+        return math.pi if self.label in LONG else math.pi / 2
 
     @property
     def yaw(self):

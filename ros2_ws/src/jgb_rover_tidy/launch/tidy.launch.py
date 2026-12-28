@@ -32,6 +32,7 @@ def setup(context):
         actions.append(include('jgb_rover_navigation', 'navigation.launch.py', use_sim_time=arg['use_sim_time']))
     actions += [
         include('jgb_rover_objects', 'objects.launch.py', use_sim_time=arg['use_sim_time'],
+                segmenter=arg['segmenter'],
                 depth_topic=arg['depth_topic'], camera_info_topic=arg['camera_info_topic']),
         Node(package='jgb_rover_perception', executable='aruco_detector', name='tray_marker_detector',
              output='screen', parameters=params),
@@ -51,6 +52,7 @@ def generate_launch_description():
         DeclareLaunchArgument('navigation', default_value='true', description='also start Nav2'),
         DeclareLaunchArgument('start', default_value='true', description='start tidying'),
         DeclareLaunchArgument('params_file', default_value='', description='empty = config/tidy.yaml'),
+        DeclareLaunchArgument('segmenter', default_value='depth_cluster', description='depth_cluster | learned'),
         DeclareLaunchArgument('depth_topic', default_value='/camera/depth/image_rect_raw'),
         DeclareLaunchArgument('camera_info_topic', default_value='/camera/depth/camera_info'),
         SetEnvironmentVariable('PYTHONNOUSERSITE', '1'),

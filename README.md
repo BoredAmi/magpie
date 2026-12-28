@@ -23,6 +23,7 @@ electronics, firmware and ROS 2 software are all in this repository.
 | Arm motion | MoveIt 2, measured | working through LeRobot; ROS 2 driver tested on simulated servos only |
 | Autonomous navigation (Nav2) | working, [measured](results/navigation/README.md) | next, after the lidar |
 | Finding objects and remembering where they are | working, [measured](results/objects/README.md) | planned |
+| Learned object detector (trained on simulated pictures) | working, [94 % found, 98 % precision in an unseen room](results/objects/README.md#which-one-is-better) | planned |
 | Picking up small objects | working, [measured](results/pick/README.md) | planned |
 | Tidying a room into a tray | working, [15 of 15 objects in 3 new rooms](results/tidy/README.md) | planned |
 | Learned grasping compared with classical grasping | | planned |
@@ -181,6 +182,7 @@ Gazebo only: `ros2 launch jgb_rover_gazebo sim.launch.py`. Model with joint slid
 | `ros2 run jgb_rover_bringup arm_pose_test.py` | stowed → front_pick → stowed through `arm_controller`, gripper open/close; images to `results/arm/` |
 | `ros2 run jgb_rover_moveit_config moveit_cycle_test.py --cycles 10` | MoveIt plan + execute stowed ↔ front_pick; success, planning time, clearance to the D435 bracket |
 | `ros2 run jgb_rover_navigation nav_goals_test --goals 10 --seed 1` | Nav2 goals vs ground truth: success, position error, smallest gap |
+| `ros2 run jgb_rover_objects compare_detectors` | learned and depth detector on the same stored pictures ([results](results/objects/README.md)) |
 | `ros2 run jgb_rover_objects eval_detector` / `eval_memory` | object finding and memory vs true poses ([commands](results/objects/README.md)) |
 | `ros2 run jgb_rover_manipulation reachability_study --out results/reachability` | where the arm can pick from the floor (hours of processor time) |
 | `ros2 run jgb_rover_tasks pick_test --trials 30 --seed 2` | drive up, pick, lift, judged by the simulator ([commands](results/pick/README.md)) |
@@ -430,6 +432,7 @@ robot_spec.yaml                 single source of truth (kit spec + repo-only key
 meshes/                         kit meshes (base_footprint unless noted)
 docs/                           hw_v2_plan.md, wiring_v2.png/.svg, arm_real_options.md
 firmware/                       protocol/, common/, esp32/ (used), teensy41/, rp2040/, pintest/, tools/ (rover_cli, fake_board), test/
+learning/detector               training of the object network (PyTorch, separate environment)
 results/hw_v2, results/arm      hardware v2 evaluations; results/lidar_c1: with the C1 + camera mount v2; results/phase3, phase4, temperature: webcam build
 ros2_ws/src/
   jgb_rover_description/        urdf/ (jgb_rover, so101 macro, gazebo, ros2_control), meshes/, third_party/so101/,
@@ -441,7 +444,7 @@ ros2_ws/src/
   jgb_rover_perception/         depth_floor_scan (default), visual_floor_scan, aruco_detector
   jgb_rover_temperature/        mcp9808_driver, sim_mcp9808, temperature_mapper (sensor not fitted)
   jgb_rover_navigation/         Nav2 config + launch, footprint, cmd_vel_gate, nav_goals_test, nav_safety_test
-  jgb_rover_objects/            object_detector, object_memory, object models, dataset generator, evaluation
+  jgb_rover_objects/            object_detector (depth or learned), object_memory, object models, dataset generator, evaluation
   jgb_rover_manipulation/       closed-form IK for the 5-joint arm, clearance checks, reachability study
   jgb_rover_interfaces/         actions PickObject, PlaceObject
   jgb_rover_tasks/              pick and place (approach, grasp, grasp check, tray), manipulation_server, pick_test, tidy_test

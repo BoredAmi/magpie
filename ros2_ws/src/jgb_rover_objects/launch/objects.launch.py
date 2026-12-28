@@ -18,10 +18,12 @@ from launch_ros.parameter_descriptions import ParameterValue
 def generate_launch_description():
     params = [os.path.join(get_package_share_directory('jgb_rover_objects'), 'config', 'objects.yaml'),
               {'use_sim_time': ParameterValue(LaunchConfiguration('use_sim_time'), value_type=bool),
+               'segmenter': LaunchConfiguration('segmenter'),
                'depth_topic': LaunchConfiguration('depth_topic'),
                'camera_info_topic': LaunchConfiguration('camera_info_topic')}]
     return LaunchDescription([
         DeclareLaunchArgument('use_sim_time', default_value='true'),
+        DeclareLaunchArgument('segmenter', default_value='depth_cluster', description='depth_cluster | learned'),
         DeclareLaunchArgument('depth_topic', default_value='/camera/depth/image_rect_raw'),
         DeclareLaunchArgument('camera_info_topic', default_value='/camera/depth/camera_info'),
         DeclareLaunchArgument('memory', default_value='true', description='needs the map frame (SLAM)'),

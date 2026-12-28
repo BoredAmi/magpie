@@ -6,7 +6,8 @@ Publishes:  /objects/detections (vision_msgs/Detection3DArray, base_frame; also 
 
 On the robot use the aligned depth of realsense2_camera (align_depth.enable:=true):
 /camera/aligned_depth_to_color/image_raw with /camera/color/camera_info. In simulation both cameras are the same
-by construction. The parameter `segmenter` chooses the method, see segment_core.py.
+by construction. The parameter `segmenter` chooses the method: depth_cluster (segment_core.py, shapes only) or
+learned (learned_core.py, colour picture, class names).
 """
 import time
 
@@ -23,9 +24,10 @@ from tf2_ros import Buffer, TransformException, TransformListener
 from vision_msgs.msg import Detection3DArray
 
 from jgb_rover_objects.camera_core import depth_to_metres
+from jgb_rover_objects.learned_core import LearnedConfig, LearnedSegmenter
 from jgb_rover_objects.localise_core import localise
 from jgb_rover_objects.ros_tools import camera_from, stamp_s, to_msg, transform_to_Rt
-from jgb_rover_objects.segment_core import SEGMENTERS, DepthClusterConfig, Frame
+from jgb_rover_objects.segment_core import DepthClusterConfig, DepthClusterSegmenter, Frame
 
 
 class ObjectDetector(Node):
@@ -40,11 +42,12 @@ class ObjectDetector(Node):
         self.min_score = p('min_score', 0.2)
         self.refit_floor = p('refit_floor', True)
         name = p('segmenter', 'depth_cluster')
-        cfg = DepthClusterConfig()
-        for key, default in vars(cfg).items():
-            setattr(cfg, key, p(f'depth_cluster.{key}', default))
-        self.depth_noise = cfg.depth_noise
-        self.segmenter = SEGMENTERS[name](cfg) if name == 'depth_cluster' else SEGMENTERS[name]()
+        configs = {'depth_cluster': DepthClusterConfig(), 'learned': LearnedConfig()}
+        for method, cfg in configs.items():
+            for key, default in vars(cfg).items():
+                setattr(cfg, key, p(f'{method}.{key}', default))
+        self.depth_noise = configs['depth_cluster'].depth_noise
+        self.segmenter = {'depth_cluster': DepthClusterSegmenter, 'learned': LearnedSegmenter}[name](configs[name])
 
         self.bridge = CvBridge()
         self.tf_buffer = Buffer()

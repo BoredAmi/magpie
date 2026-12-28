@@ -6,7 +6,7 @@ import numpy as np
 
 from jgb_rover_manipulation.collision_core import box
 from jgb_rover_manipulation.grasp_check import STATUS, GraspChecker, GraspSettings
-from jgb_rover_tasks.approach_core import ELONGATED
+from jgb_rover_tasks.approach_core import LONG
 from jgb_rover_tasks.tray_core import DROP_X, HEIGHT, tray_shapes
 
 TILTS = np.radians([-10, -5, 0, 5, 10, 15, 20])
@@ -75,7 +75,7 @@ class GraspPlanner:
         return first
 
     def _plan_at(self, checker, cfg, position, height, yaw, label) -> GraspPlan:
-        yaws = np.array([yaw] if label == ELONGATED else [yaw, yaw + math.pi / 2])
+        yaws = np.array([yaw] if label in LONG else [yaw, yaw + math.pi / 2])
         tilt, turn = (a.ravel() for a in np.meshgrid(TILTS, yaws))
         res = checker.check(np.tile(position[:2], (len(tilt), 1)), height, tilt, turn)
         good = np.flatnonzero(res['status'] == 0)

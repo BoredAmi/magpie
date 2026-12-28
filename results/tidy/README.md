@@ -32,6 +32,19 @@ again solved it. In all three scenes no object moved before the robot had stoppe
 
 [Video of the repeated scene 5](tidy_sim.mp4) (simulation, 3x and 20x speed; `seed5_filmed_after_fix.json`).
 
+## With the learned detector
+
+One run of scene 7 with [the learned detector](../objects/README.md#which-one-is-better) (`segmenter:=learned`,
+`learned_seed7.json`): 5 of 5 in the tray, 12 min, 58 m, no failed pick and no failed drive. One run shows that it works in the
+loop, not how often. The depth detector stays the default.
+
+- **A first try got stuck** and was stopped. The robot had stopped 9 cm beside a pen. The costmap layer ignores objects that
+  touch the robot's outline, but it did not allow for rounding to whole cells, so the pen's cells still touched the outline
+  and Nav2 refused every movement. The margin is now one cell diagonal (4 cm).
+- **The price:** in the run that counted, the robot was again beside this pen, could leave, and brushed it with its side.
+  The pen moved 1.4 cm and was picked up later.
+- That pen was named a block when it was picked up, with a measured size of 2 x 2 cm instead of 11 x 2 cm. The grip held.
+
 ## What went wrong in scene 3
 
 1. **The robot knocked the ball away.** It turned next to the ball and its side touched it. Both scans look over small
@@ -65,7 +78,7 @@ again solved it. In all three scenes no object moved before the robot had stoppe
 ```bash
 ros2 launch jgb_rover_bringup bringup_sim.launch.py headless:=true headless_rendering:=true rviz:=false camera_pitch:=0.436
 ros2 run jgb_rover_tasks tidy_test --objects 5 --seed 1 --out results/tidy/seed1.json     # wait for "ready"
-ros2 launch jgb_rover_tidy tidy.launch.py camera_pitch:=0.436
+ros2 launch jgb_rover_tidy tidy.launch.py camera_pitch:=0.436                              # segmenter:=learned
 ```
 
 Start the simulation anew for every run.

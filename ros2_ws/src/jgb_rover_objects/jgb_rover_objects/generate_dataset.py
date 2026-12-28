@@ -40,6 +40,7 @@ def main():
     ap.add_argument('--images', type=int, default=50)
     ap.add_argument('--per-scene', type=int, default=10, help='pictures before the objects are replaced')
     ap.add_argument('--objects', type=int, default=9, help='objects per scene')
+    ap.add_argument('--max-distance', type=float, default=1.6, help='m, robot to the object it looks at')
     ap.add_argument('--seed', type=int, default=1)
     ap.add_argument('--min-pixels', type=int, default=20, help='smaller visible parts are not labelled')
     args = ap.parse_args()
@@ -61,7 +62,8 @@ def main():
                 node.wait(1.0)
                 objects = sim.objects()
             target = objects[rng.integers(len(objects))].position
-            view = sample_viewpoint(space, rng, target, [o.position for o in objects])
+            view = sample_viewpoint(space, rng, target, [o.position for o in objects],
+                                    distance=(0.45, args.max_distance))
             if view is None:
                 continue
             sim.move(ROBOT, *view)
@@ -70,7 +72,11 @@ def main():
             cam = camera.moved(*node.robot_pose(stamp))
             name = f'{n:05d}.png'
             image_id = coco.add_image(name, cam.width, cam.height, camera_position=cam.t.round(4).tolist(),
-                                      camera_rotation=cam.R.round(5).tolist(), K=cam.K.tolist())
+                                      camera_rotation=cam.R.round(5).tolist(), K=cam.K.tolist(),
+                                      robot_position=(p := node.robot_pose(stamp))[1].round(4).tolist(),
+                                      robot_rotation=p[0].round(5).tolist(),
+                                      objects=[{'name': o.name, 'position': o.position.round(4).tolist(),
+                                                'rotation': o.R.round(5).tolist()} for o in objects])
             labelled = []
             for obj, (seen, full) in zip(objects, visible_masks(cam, objects, depth)):
                 if seen.sum() < args.min_pixels:

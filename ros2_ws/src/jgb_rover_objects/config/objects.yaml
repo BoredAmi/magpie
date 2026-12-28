@@ -4,7 +4,7 @@ object_detector:
     depth_topic: /camera/depth/image_rect_raw       # robot: /camera/aligned_depth_to_color/image_raw
     colour_topic: /camera/color/image_raw
     camera_info_topic: /camera/depth/camera_info    # robot: /camera/color/camera_info
-    segmenter: depth_cluster
+    segmenter: depth_cluster                        # or: learned
     max_rate: 5.0
     min_score: 0.2
     refit_floor: true
@@ -15,6 +15,13 @@ object_detector:
       max_range: 2.0
       wall_margin: 0.025
       depth_noise: 0.005
+    learned:
+      min_probability: 0.5
+      min_pixels: 12
+      min_measured: 0.3
+      max_range: 2.0
+      max_height: 0.10
+      min_top: 0.005
 
 object_memory:
   ros__parameters:

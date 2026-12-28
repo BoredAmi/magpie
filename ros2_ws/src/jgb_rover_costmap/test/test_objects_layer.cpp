@@ -87,6 +87,16 @@ TEST_F(Layer, DoesNotTrapTheRobot)
   EXPECT_FALSE(blocked(0.0, 0.19));
 }
 
+TEST_F(Layer, DoesNotTrapTheRobotByRoundingToCells)
+{
+  remember({{0.0, 0.245, 0.12}});        // its circle ends 3 cm beside the outline, but reaches into the same cells
+  costmap.updateMap(0, 0, 0);
+  EXPECT_FALSE(blocked(0.0, 0.245));
+  remember({{0.0, 0.275, 0.12}});        // 6 cm: a real obstacle
+  costmap.updateMap(0, 0, 0);
+  EXPECT_TRUE(blocked(0.0, 0.275));
+}
+
 TEST_F(Layer, KeepsObjectsAfterClearCostmap)
 {
   remember({{1.0, 0.5, 0.04}});

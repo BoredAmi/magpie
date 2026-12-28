@@ -31,3 +31,10 @@ def test_track_averages_and_ignores_others():
     assert abs(track.yaw) < 0.03
     assert not track.update([1.0, 0.3, 0.01], [0.03, 0.03, 0.03], 0.0, 'compact', 0.5)
     assert abs(track.position[1]) < 0.003
+
+
+def test_a_recognised_pen_turns_like_a_long_object():
+    """The learned detector sends classes instead of shapes. A pen's direction repeats after 180 deg, not after 90."""
+    for label in ('elongated', 'marker_pen'):
+        assert ObjectTrack([1.0, 0, 0.01], [0.12, 0.018, 0.018], 2.0, label, 1.0).yaw == pytest.approx(2.0 - math.pi)
+    assert ObjectTrack([1.0, 0, 0.01], [0.03, 0.03, 0.03], 2.0, 'toy_block', 1.0).yaw == pytest.approx(2.0 - math.pi / 2)

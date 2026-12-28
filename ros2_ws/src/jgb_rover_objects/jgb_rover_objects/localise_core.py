@@ -8,6 +8,7 @@ from dataclasses import dataclass, field
 
 import numpy as np
 
+from jgb_rover_objects.objects_core import CLASSES
 from jgb_rover_objects.segment_core import Frame, InstanceMask
 
 ELONGATED = 'elongated'
@@ -88,7 +89,10 @@ def localise(frame: Frame, inst: InstanceMask, depth_noise=0.005) -> Detection:
     s = (xy - xy.mean(axis=0)) @ axis
     s0, s1 = np.percentile(s, [1, 99])
     length = s1 - s0 + pixel * abs(axis @ side)
-    if length > 2.2 * height and eig[1] > 4 * max(eig[0], 1e-9):
+    long = length > 2.2 * height and eig[1] > 4 * max(eig[0], 1e-9)
+    if inst.label in CLASSES:                                      # a recognised class beats the measured shape
+        long = CLASSES[inst.label].kind == 'cylinder'
+    if long:
         normal = np.array([-axis[1], axis[0]])
         centre = xy.mean(axis=0) + axis * (s0 + s1) / 2 + normal * (normal @ view) * offset * height / 2
         size, yaw = (length, height, height), float(np.arctan2(axis[1], axis[0]))

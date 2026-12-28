@@ -85,13 +85,15 @@ std::vector<Disc> ObjectsLayer::discs(double x, double y, double yaw)
   }
   std::vector<Disc> out;
   const double c = std::cos(yaw), s = std::sin(yaw);
+  const double cell = std::sqrt(2.0) * layered_costmap_->getCostmap()->getResolution();
   for (const auto & d : objects->detections) {
     const auto & o = d.bbox.center.position;
     const tf2::Vector3 p = to_costmap * tf2::Vector3(o.x, o.y, o.z);
     const double radius = std::max(min_radius_, 0.5 * std::max(d.bbox.size.x, d.bbox.size.y));
-    // An obstacle that touches the robot's own outline would only stop it from driving away.
+    // An obstacle that touches the robot's own outline would only stop it from driving away. Nav2 compares whole
+    // cells, so they already touch if both reach into the same cell: up to one cell diagonal apart.
     const double dx = p.x() - x, dy = p.y() - y;
-    if (distance_to_polygon(getFootprint(), c * dx + s * dy, -s * dx + c * dy) > radius) {
+    if (distance_to_polygon(getFootprint(), c * dx + s * dy, -s * dx + c * dy) > radius + cell) {
       out.push_back({p.x(), p.y(), radius});
     }
   }

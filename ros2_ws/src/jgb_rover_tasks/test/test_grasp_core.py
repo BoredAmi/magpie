@@ -9,7 +9,7 @@ from jgb_rover_manipulation.arm_ik_core import ArmIK
 from jgb_rover_manipulation.collision_core import rover_shapes
 from jgb_rover_tasks.grasp_core import GraspPlanner, grasp_state
 
-SIZES = {'block': ((0.03, 0.03, 0.03), 'compact'), 'pen': ((0.12, 0.018, 0.018), 'elongated'),
+SIZES = {'block': ((0.03, 0.03, 0.03), 'compact'), 'pen': ((0.12, 0.018, 0.018), 'elongated'), 'known pen': ((0.12, 0.018, 0.018), 'marker_pen'),
          'ball': ((0.04, 0.04, 0.04), 'compact')}
 
 
@@ -30,7 +30,7 @@ def test_plan_ends_at_the_object(planner, name, yaw):
     assert plan.ok, plan.reason
     point, tilt, long_axis = planner.ik.grasp_of(plan.descend[-1], size[1] + 0.024)
     assert np.allclose(point[:2], [0.19, 0.0], atol=1e-4) and abs(tilt - plan.tilt) < 1e-4
-    if label == 'elongated':
+    if label in ('elongated', 'marker_pen'):
         assert abs(math.sin(long_axis - yaw)) < 1e-3
     assert np.allclose(plan.reach[-1], plan.descend[0])
     steps = np.diff(np.array(plan.reach + plan.descend[1:]), axis=0)
